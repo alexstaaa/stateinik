@@ -9,7 +9,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [macos-14, macos-15]
+        os: [macos-15, macos-26]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 15
     steps:
@@ -17,18 +17,7 @@ jobs:
       - name: Собрать DMG
         run: bash "Установить Статейник.command" --dmg out
       - name: Поставить приложение из DMG и запустить
-        run: |
-          SUPPORT="${HOME}/Library/Application Support/Statejnik"
-          hdiutil attach out/*.dmg -mountpoint /tmp/stj -nobrowse
-          ls -la /tmp/stj
-          cp -R /tmp/stj/Статейник.app /Applications/
-          hdiutil detach /tmp/stj
-          open /Applications/Статейник.app
-          for i in $(seq 60); do [ -s "${SUPPORT}/started.txt" ] && break; sleep 1; done
-          sleep 5
-          screencapture -x "out/screen-${{ matrix.os }}.png" || true
-          cat "${SUPPORT}/log.txt" 2>/dev/null || echo "журнал пуст"
-          test -s "${SUPPORT}/started.txt"
+        run: bash mac/ci_test.sh out
       - name: Проверить обычный установщик
         run: bash "Установить Статейник.command"
       - uses: actions/upload-artifact@v4
