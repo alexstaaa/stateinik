@@ -1,0 +1,70 @@
+<div id="top">
+  <button class="icon" data-act="showStart" title="Проекты" aria-label="Проекты">☰</button>
+  <span id="brand">Статейник</span>
+  <button data-act="newProject" title="Новый проект (Alt+N)">+ Новый</button>
+  <div id="tabs"></div>
+  <span id="savemsg" role="status"></span>
+  <button class="primary" data-act="save">Сохранить</button>
+  <button class="icon" data-act="settings" title="Настройки" aria-label="Настройки">⚙</button>
+</div>
+<div id="main">
+  <nav id="nav" aria-label="Структура статьи"></nav>
+  <div id="editor"></div>
+  <aside id="side">
+    <section><h3>Готовность статьи</h3><div id="checks"></div></section>
+    <section><h3>Экспорт</h3>
+      <button class="wide" data-act="preview">Предпросмотр</button>
+      <button class="wide primary" data-act="docx">Сформировать DOCX</button>
+      <button class="wide" data-act="pdf">Сохранить в PDF</button>
+      <button class="wide" data-act="exportMore">Другие форматы…</button>
+      <button class="wide" data-act="format">Оформление документа…</button></section>
+    <section><h3>Инструменты</h3>
+      <button class="wide" data-act="find">Найти и заменить</button>
+      <button class="wide" data-act="typo">Поправить типографику</button>
+      <button class="wide" data-act="linkify">Распознать ссылки [1]</button>
+      <button class="wide" data-act="history">История версий</button></section>
+    <section><h3>Объём</h3><div id="stats"></div></section>
+  </aside>
+</div>
+
+<div id="findbar" role="dialog" aria-label="Найти и заменить" hidden>
+  <div class="lirow"><input id="fnd" placeholder="Найти"><button class="icon" data-act="findPrev" title="Назад">↑</button><button class="icon" data-act="findNext" title="Дальше (Enter)">↓</button><button class="icon" data-act="findClose" title="Закрыть">✕</button></div>
+  <div class="lirow"><input id="rpl" placeholder="Заменить на"><button data-act="replOne">Заменить</button><button data-act="replAll">Все</button></div>
+  <div class="row"><label class="row"><input type="checkbox" id="fndcase"> Учитывать регистр</label><span class="hint grow" id="fndmsg" style="margin:0;text-align:right"></span></div>
+</div>
+
+<div id="start" class="overlay" hidden>
+  <div class="startwrap">
+    <div class="card">
+      <div class="row" style="justify-content:space-between"><h3>Проекты</h3><span class="hint">двойной щелчок — открыть</span></div>
+      <div class="row" style="margin-top:8px;flex-wrap:nowrap"><input id="st-search" placeholder="Поиск по названию, авторам и тексту"><button class="primary" data-act="stOpen">Открыть</button></div>
+      <div class="plistwrap"><table class="plist"><thead><tr><th>Название</th><th>Тип</th><th>Изменён</th></tr></thead><tbody id="st-list"></tbody></table></div>
+      <div class="row" style="margin-top:10px"><button data-act="stDup">Дублировать</button><button data-act="stExport">Сохранить в файл…</button><button data-act="stDelete">Удалить</button><span class="grow"></span><button data-act="stBackup">Копия всех проектов…</button><button data-act="stReveal" id="st-reveal" hidden>Папка с проектами</button></div>
+      <div class="hint" id="st-hint"></div>
+    </div>
+    <div class="card"><h3 style="margin-bottom:10px">Начать</h3>
+      <button class="opt" data-act="importDocx"><span>Из файла Word…<small>разложить готовый DOCX по разделам</small></span></button>
+      <button class="opt" data-act="stImport"><span>Открыть файл проекта…<small>.stj.json или копия всех проектов</small></span></button>
+      <h4 style="margin-top:12px">Новая рукопись</h4><div id="st-types"></div></div>
+  </div>
+  <button class="closex" data-act="stClose" id="st-close" aria-label="Закрыть">✕</button>
+</div>
+
+<div id="preview" class="overlay" hidden>
+  <div class="pv-bar"><b>Предпросмотр</b><button data-act="print">Печать…</button><button data-act="pdf">Сохранить в PDF</button><button class="primary" data-act="docx">Сформировать DOCX</button><button data-act="closePreview">Закрыть</button></div>
+  <div class="pv-scroll"><div id="pv-page"></div></div>
+</div>
+
+<div id="modal" class="overlay" hidden><div class="modal" role="dialog" aria-modal="true" aria-labelledby="md-t"><h2 id="md-t"></h2><div id="md-b"></div><div class="foot" id="md-f"></div></div></div>
+
+<div id="dlg" class="overlay" hidden><div class="modal" role="alertdialog" aria-modal="true" aria-labelledby="dlg-t" style="max-width:460px">
+  <h2 id="dlg-t"></h2><div id="dlg-m" style="white-space:pre-wrap"></div><input id="dlg-i" hidden style="margin-top:10px">
+  <div class="foot" id="dlg-b"></div>
+</div></div>
+<datalist id="people"></datalist>
+<input type="file" id="file-img" accept="image/*" multiple hidden>
+<input type="file" id="file-xlsx" accept=".xlsx,.csv,.tsv,.txt" hidden>
+<input type="file" id="file-proj" accept=".json,.stj" hidden>
+<input type="file" id="file-docx" accept=".docx" hidden>
+<input type="file" id="file-refs" accept=".ris,.bib,.nbib,.txt" hidden>
+<div id="toast" role="status"></div>
