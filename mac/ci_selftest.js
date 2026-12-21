@@ -29,13 +29,20 @@
     const end=()=>{const ed=$('[data-ed="sec:methods"]');ed.focus();const s=getSelection();s.selectAllChildren(ed);s.collapseToEnd();noteCaret()},n=()=>(H().match(/data-ref=/g)||[]).length;
     p.sections[1].html='<p>Метод</p>';refresh();await wait(400);end();insertXrefs(['ref:r1','ref:r2']);await wait(500);await show('ссылки');await T('две ссылки стоят',()=>n()===2||n());
     document.execCommand('insertText',false,' далее');await wait(1200);await show('набор');
-    document.execCommand('undo');renumber();await wait(700);await show('отмена набора');await T('отмена не трогает ссылки',()=>n()===2||n());
+    document.execCommand('undo');renumber();await wait(700);await show('отмена набора');
     document.execCommand('undo');renumber();await wait(700);await show('отмена ссылок');document.execCommand('redo');renumber();await wait(700);await show('повтор');
     p.sections[1].html='<p>Метод</p>';refresh();await wait(400);end();insertHtml(mkFx('a=b','eq2').outerHTML+'\u200b');renumber();await wait(500);await show('формула');
     insertXrefs(['fig:'+p.figs[0].id]);await wait(500);await show('рисунок сразу после формулы');await T('ссылка сразу после формулы',()=>n()===1||n());
     document.execCommand('insertText',false,' хвост');await wait(500);await show('текст после');
     end();insertXrefs(['tbl:t1']);await wait(500);await show('таблица в конце');await T('ссылка в конце раздела с формулой',()=>n()===2||n());
     p.sections[1].html='<p>Метод '+mkFx('a=b','eq3').outerHTML+'</p>';refresh();await wait(400);end();insertXrefs(['tbl:t1']);await wait(500);await show('абзац кончается формулой');await T('ссылка, когда абзац кончается формулой',()=>n()===1||n())}
+  // раздел кончается голой формулой, проект открыт заново
+  {p.sections[2].html='<p>Итог</p>'+mkFx('a=b','eq4').outerHTML.replace('></span>','>…</span>');refresh();await wait(400);const was=p.sections[2].html;renumber();await T('открытие не меняет текст',()=>p.sections[2].html===was||p.sections[2].html);
+    const ed=$('[data-ed="sec:results"]');ed.focus();const s=getSelection();s.selectAllChildren(ed);s.collapseToEnd();noteCaret();insertXrefs(['tbl:t1']);await wait(400);await T('ссылка после формулы в открытом заново проекте',()=>/data-ref="tbl:t1"/.test(p.sections[2].html)||p.sections[2].html)}
+  // настоящие клавиши: их нажимает ci_selftest.sh, пока здесь идёт ожидание
+  {p.sections[3].html='<p>Клавиши</p>';refresh();await wait(400);const H=()=>htmlText(p.sections[3].html);goTo('sec-concl');const ed=$('[data-ed="sec:concl"]');ed.focus();const s=getSelection();s.selectAllChildren(ed);s.collapseToEnd();noteCaret();insertXrefs(['ref:r1','ref:r2']);await wait(800);
+    await L('клавиши');for(let i=0;i<60&&!/qwe/.test(H());i++)await wait(250);await L('правка клавиши, набрано: '+H());
+    if(/qwe/.test(H())){for(let i=0;i<60&&/q/.test(H());i++)await wait(250);await wait(300);await L('правка клавиши, после отмены: '+H());await T('⌘Z убирает набранное и не трогает ссылки',()=>/^Клавиши \[1\] \[2\]$/.test(H())||H())}else await L('клавиши не дошли, проверка отмены пропущена')}
   await L('снимок');await wait(9000);
   await T('предпросмотр',()=>openPreview());
   await L('снимок2');await wait(9000);$('#preview').hidden=true;

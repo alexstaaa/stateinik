@@ -23,6 +23,9 @@ PY
 rm -f "${LOG}"
 bash "Установить Статейник.command" 2>&1 | tail -25 | note "самопроверка: установщик" notice
 waitlog() { local i=0; until grep -q "ТЕСТ $1\$" "${LOG}" 2>/dev/null; do i=$((i+1)); [ "${i}" -gt "$2" ] && return 1; sleep 1; done; }
+if waitlog клавиши 60; then
+  { osascript -e 'tell application id "ru.statejnik.app" to activate' -e 'delay 1' -e 'tell application "System Events" to keystroke " qwe"' -e 'delay 2' -e 'tell application "System Events" to keystroke "z" using command down'; } 2>&1 | note "клавиши" notice
+fi
 waitlog снимок 60 && sleep 1 && shot editor
 waitlog снимок2 30 && sleep 1 && shot preview
 waitlog снимок3 60 && sleep 1 && shot after-pdf

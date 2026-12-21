@@ -1221,7 +1221,7 @@ ${p.sections.map((s,i)=>sectionCard(s,i,p.sections.length)).join('')}
  <div class="refpane" id="refpane"></div></section>
 <section class="card" id="s-notes"><h3>Заметки</h3><div class="hint">Только для вас: в документ не попадают.</div><textarea data-k="notes" rows="4" style="margin-top:8px"></textarea></section>`;
   $$('#editor [data-k]').forEach(el=>el.value=p[el.dataset.k]||'');
-  $$('#editor .ed').forEach(el=>el.innerHTML=getHtml(p,el.dataset.ed));
+  $$('#editor .ed').forEach(el=>{el.innerHTML=getHtml(p,el.dataset.ed);padCaret(el)});
   renderPeople();renderAuthors();renderAffs();renderFigs();renderTables();renderRefs();renderRefPane();renumber(true);renderTabs();updateStatus();updateSaveState();$('#editor').scrollTop=0}
 /* перерисовать редактор, не теряя места */
 function refresh(){const y=$('#editor').scrollTop;App.lastRange=null;renderEditor();$('#editor').scrollTop=y}
@@ -1317,6 +1317,8 @@ async function refCheck(){const p=P();if(!p.refs.length){toast('Список л�
 /* --- ссылки и вставки в текст --- */
 /* невидимый знак \u200b ставится после меток, чтобы курсор не застревал; в сохранённый текст он не попадает */
 const serialize=ed=>{if(!ed.querySelector('.fx,.xref'))return ed.innerHTML.replace(/\u200b/g,'');const c=ed.cloneNode(true);$$('.xref,.fx',c).forEach(x=>x.removeAttribute('title'));$$('.fx',c).forEach(f=>f.textContent='…');return c.innerHTML.replace(/\u200b/g,'')};
+/* место для курсора рядом с формулой или ссылкой, стоящей с краю: без него Safari теряет вставленное после неё */
+function padCaret(ed){const edge=n=>!n||n.nodeType===1&&/^(P|H4|UL|OL|DIV|BR)$/.test(n.tagName);$$('.fx,.xref',ed).forEach(x=>{if(edge(x.nextSibling))x.after('\u200b');if(edge(x.previousSibling))x.before('\u200b')})}
 function commit(ed){const p=P(),h=serialize(ed);if(getHtml(p,ed.dataset.ed)===h)return false;setHtml(p,ed.dataset.ed,h);return true}
 function renumber(silent){const p=P();if(!p)return;let changed=false;const eds=$$('#editor .ed');eds.forEach(ed=>{if(!silent&&commit(ed))changed=true});
   eds.forEach(ed=>{$$('.xref',ed).forEach(s=>paintXref(s,p));$$('.fx',ed).forEach(s=>paintFx(s,p));if(ed.querySelector('.xref')&&commit(ed))changed=true});if(changed&&!silent)markDirty()}
