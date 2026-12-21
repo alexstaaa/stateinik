@@ -30,7 +30,7 @@ osascript -e 'tell application id "ru.statejnik.app" to quit' 2>&1 | note "вы�
 sleep 7
 {
   grep -h "" "${LOG}"
-  if pgrep -f "/Статейник.app/Contents/MacOS/" >/dev/null; then echo "ТЕСТ FAIL приложение не закрылось"; else echo "ТЕСТ ok   приложение закрылось"; fi
+  if pgrep -x droplet >/dev/null; then echo "ТЕСТ FAIL приложение не закрылось"; else echo "ТЕСТ ok   приложение закрылось"; fi
   if grep -lq "записано перед выходом" "${SUPPORT}"/projects/*.json; then echo "ТЕСТ ok   правка перед выходом сохранена"; else echo "ТЕСТ FAIL правка перед выходом потеряна"; fi
   ls -la "${OUT}" "${HOME}/.Trash" "${SUPPORT}" "${SUPPORT}/projects" 2>&1
   file "${OUT}/test.pdf" "${OUT}/test.docx"

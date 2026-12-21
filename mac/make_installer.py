@@ -140,7 +140,8 @@ __DMG_TXT__
 fi
 
 # Закрыть работающую старую версию: сначала вежливо, она при этом сохраняет проекты
-running() { pgrep -f "/${NAME}.app/Contents/MacOS/" >/dev/null 2>&1; }
+# (спрашиваем по идентификатору: pgrep на Mac не находит процессы с русским именем в пути)
+running() { [ "$(osascript -e "application id \"${APPID}\" is running" 2>/dev/null)" = "true" ]; }
 if running; then
   say "   закрываю запущенный «${NAME}»…"
   osascript -e "tell application id \"${APPID}\" to quit" >/dev/null 2>&1 || true
