@@ -13,15 +13,20 @@ jobs:
     runs-on: ${{ matrix.os }}
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - name: Собрать DMG
         run: bash "Установить Статейник.command" --dmg out
       - name: Поставить приложение из DMG и запустить
         run: bash mac/ci_test.sh out
       - name: Проверить обычный установщик
         run: bash "Установить Статейник.command"
-      - uses: actions/upload-artifact@v4
+      - name: Самопроверка внутри приложения
+        if: always()
+        run: bash mac/ci_selftest.sh selftest
+      - uses: actions/upload-artifact@v5
         if: always()
         with:
           name: Statejnik-${{ matrix.os }}
-          path: out
+          path: |
+            out
+            selftest

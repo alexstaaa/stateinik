@@ -177,7 +177,9 @@ function pdf(rid, name, margins) {
 }
 
 /* ---------- связь со страницей ---------- */
-function js(code) { G.wv.evaluateJavaScriptCompletionHandler($(code), null); }
+// обработчик обязателен: null мост JXA превращает в «пустой блок», и macOS роняет приложение при его вызове
+function noop() {}
+function js(code) { G.wv.evaluateJavaScriptCompletionHandler($(code), noop); }
 function reply(id, data) {
   if (id === undefined || id === null) return;
   js('window.__stjReply&&window.__stjReply(' + JSON.stringify(id) + ',' + JSON.stringify(data === undefined ? null : data) + ')');

@@ -1,0 +1,34 @@
+// Самопроверка на настоящей macOS: ci_selftest.sh дописывает её в тестовую копию страницы.
+// Итоги идут в log.txt строками «ТЕСТ …».
+(async()=>{
+  const L=s=>Native.call('log',{text:'ТЕСТ '+s}),wait=ms=>new Promise(r=>setTimeout(r,ms));
+  const T=async(n,f)=>{try{const r=await f();await L((r===true?'ok   ':'FAIL ')+n+(r===true?'':' → '+JSON.stringify(r)))}catch(e){await L('FAIL '+n+' → '+(e&&e.stack||e))}};
+  const caret=()=>{const ed=$('[data-ed="sec:intro"]');ed.focus();const s=getSelection();s.selectAllChildren(ed);s.collapseToEnd();noteCaret();return ed};
+  await wait(1500);
+  await L('движок '+navigator.userAgent);
+  await T('хранилище — файлы',()=>Store.mode==='native'||Store.mode);
+  await T('новый проект записан',async()=>{actions.newProject();await wait(600);return (await Native.call('list')).some(s=>JSON.parse(s).id===App.cur)});
+  const p=P();
+  await T('текст и ссылка на источник',async()=>{Object.assign(p,{titleRu:'Проверка на Mac: «кавычки» & <знаки>',absRu:'<p>Аннотация.</p>',kwRu:'а, б, в, г, д'});
+    p.refs=[{id:'r1',text:'Первый источник // Ж. – 2001.',textEn:''},{id:'r2',text:'Второй источник // Ж. – 2002.',textEn:''}];
+    p.tables=[{id:'t1',title:'Группы',titleEn:'',note:'',header:true,rows:[['Группа','n'],['Опыт','12']]}];
+    p.sections[0].html='<p>Начало текста</p>';refresh();caret();insertXrefs(['ref:r1','ref:r2']);await wait(50);return p.sections[0].html.includes('data-ref="ref:r2"')||p.sections[0].html});
+  await T('набор текста после ссылки',async()=>{document.execCommand('insertText',false,' и дальше');await wait(50);return /и дальше/.test(htmlText(p.sections[0].html))||p.sections[0].html});
+  await T('отмена правки',async()=>{document.execCommand('undo');renumber();await wait(50);return !/и дальше/.test(htmlText(p.sections[0].html))||p.sections[0].html});
+  await T('формула',async()=>{caret();insertHtml(mkFx('\\sigma=\\frac{M}{W_x}','eq1').outerHTML);renumber();await wait(50);return !!$('#editor .fx math')});
+  await T('рисунок',async()=>{const c=document.createElement('canvas');c.width=800;c.height=300;const g=c.getContext('2d');g.fillStyle='#206f5c';g.fillRect(0,0,800,300);
+    const b=await new Promise(r=>c.toBlob(r));const ids=await addFigFiles([new File([b],'i.png',{type:'image/png'})]);p.figs[0].caption='Прямоугольник';caret();insertXrefs(['fig:'+ids[0]]);return p.figs.length===1});
+  await T('типографика',()=>typograf('с. 10-15, т. е. "да", рис. 5').replace(/\u00a0/g,'~')==='с. 10–15, т.~е. «да», рис.~5'||typograf('с. 10-15, т. е. "да", рис. 5'));
+  await T('сохранение',async()=>{markDirty();return await save(p.id,true)});
+  await T('история версий',async()=>{await snap(p);const s=await Store.snaps(p.id);return s.length>0&&s[0].size>500&&(await Store.snapGet(p.id,s[0].ts)).titleRu===p.titleRu||s});
+  await T('DOCX',async()=>await saveFile(buildDocx(p),'test.docx','DOCX'));
+  await T('Crossref',async()=>{const d=await byDoi('10.1093/milmed/usx086');return !!d&&/Military/.test(d.title)});
+  await T('удаление в Корзину',async()=>{const q=newProject();q.titleRu='Удалить: меня';App.projects[q.id]=q;await Store.put(q);await Store.del(q.id);delete App.projects[q.id];return !(await Native.call('list')).some(s=>JSON.parse(s).id===q.id)});
+  await L('снимок');await wait(3500);
+  await T('предпросмотр',()=>openPreview());
+  await L('снимок2');await wait(3500);$('#preview').hidden=true;
+  let r='нет ответа';await Promise.race([(async()=>{openPreview();await wait(100);r=await Native.call('pdf',{name:'test.pdf',margins:[2,2,2,3]});$('#preview').hidden=true})(),wait(25000)]);
+  await T('PDF',()=>r==='saved'||r);
+  await L('снимок3');await wait(3000);
+  p.notes='записано перед выходом';markDirty();await L('КОНЕЦ');
+})();
