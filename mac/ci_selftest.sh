@@ -30,12 +30,16 @@ waitlog КОНЕЦ 30
 osascript -e 'tell application id "ru.statejnik.app" to quit' 2>&1 | note "выход" notice
 sleep 7
 {
-  grep -h "" "${LOG}"
+  grep -v "ТЕСТ правка" "${LOG}"
   if pgrep -x droplet >/dev/null; then echo "ТЕСТ FAIL приложение не закрылось"; else echo "ТЕСТ ok   приложение закрылось"; fi
   if grep -lq "записано перед выходом" "${SUPPORT}"/projects/*.json; then echo "ТЕСТ ok   правка перед выходом сохранена"; else echo "ТЕСТ FAIL правка перед выходом потеряна"; fi
   ls -la "${OUT}" "${HOME}/.Trash" "${SUPPORT}" "${SUPPORT}/projects" 2>&1
   echo "--- файлы"; file "${OUT}/test.pdf" "${OUT}/test.docx"
 } | tee "${W}/result.txt" | note "самопроверка: итог" notice
+# примечание вмещает 4 КБ, поэтому журнал правки идёт частями
+grep "ТЕСТ правка" "${LOG}" | cut -c26- | split -l 3 - "${W}/edit."
+for f in "${W}"/edit.*; do [ -f "${f}" ] && cut -c1-1300 "${f}" | note "журнал правки ${f##*.}" notice; done
+grep "FAIL" "${W}/result.txt" | note "не прошло" warning
 [ -s "${OUT}/test.pdf" ] && { sips -s format png "${OUT}/test.pdf" --out "${OUT}/pdf-page.png" >/dev/null 2>&1; shotfile "${OUT}/pdf-page.png" pdf-page; }
 crashes
 ! grep -q "ТЕСТ FAIL" "${W}/result.txt" && grep -q "ТЕСТ КОНЕЦ" "${W}/result.txt"

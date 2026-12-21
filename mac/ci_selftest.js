@@ -24,9 +24,21 @@
   await T('DOCX',async()=>await saveFile(buildDocx(p),'test.docx','DOCX'));
   await T('Crossref',async()=>{const d=await byDoi('10.1093/milmed/usx086');return !!d&&/Military/.test(d.title)});
   await T('удаление в Корзину',async()=>{const q=newProject();q.titleRu='Удалить: меня';App.projects[q.id]=q;await Store.put(q);await Store.del(q.id);delete App.projects[q.id];return !(await Native.call('list')).some(s=>JSON.parse(s).id===q.id)});
-  await L('снимок');await wait(3500);
+  // правка в движке Safari: каждый шаг отдельным событием, как у человека, с записью результата
+  {const H=()=>p.sections[1].html,show=n=>L('правка '+n+': '+H().replace(/contenteditable="false" ?/g,'').replace(/\u200b/g,'[0]')+' ## в окне: '+$('[data-ed="sec:methods"]').innerHTML.replace(/<math[\s\S]*?<\/math>/g,'(math)').replace(/\u200b/g,'[0]'));
+    const end=()=>{const ed=$('[data-ed="sec:methods"]');ed.focus();const s=getSelection();s.selectAllChildren(ed);s.collapseToEnd();noteCaret()},n=()=>(H().match(/data-ref=/g)||[]).length;
+    p.sections[1].html='<p>Метод</p>';refresh();await wait(400);end();insertXrefs(['ref:r1','ref:r2']);await wait(500);await show('ссылки');await T('две ссылки стоят',()=>n()===2||n());
+    document.execCommand('insertText',false,' далее');await wait(1200);await show('набор');
+    document.execCommand('undo');renumber();await wait(700);await show('отмена набора');await T('отмена не трогает ссылки',()=>n()===2||n());
+    document.execCommand('undo');renumber();await wait(700);await show('отмена ссылок');document.execCommand('redo');renumber();await wait(700);await show('повтор');
+    p.sections[1].html='<p>Метод</p>';refresh();await wait(400);end();insertHtml(mkFx('a=b','eq2').outerHTML+'\u200b');renumber();await wait(500);await show('формула');
+    insertXrefs(['fig:'+p.figs[0].id]);await wait(500);await show('рисунок сразу после формулы');await T('ссылка сразу после формулы',()=>n()===1||n());
+    document.execCommand('insertText',false,' хвост');await wait(500);await show('текст после');
+    end();insertXrefs(['tbl:t1']);await wait(500);await show('таблица в конце');await T('ссылка в конце раздела с формулой',()=>n()===2||n());
+    p.sections[1].html='<p>Метод '+mkFx('a=b','eq3').outerHTML+'</p>';refresh();await wait(400);end();insertXrefs(['tbl:t1']);await wait(500);await show('абзац кончается формулой');await T('ссылка, когда абзац кончается формулой',()=>n()===1||n())}
+  await L('снимок');await wait(9000);
   await T('предпросмотр',()=>openPreview());
-  await L('снимок2');await wait(3500);$('#preview').hidden=true;
+  await L('снимок2');await wait(9000);$('#preview').hidden=true;
   let r='нет ответа';await Promise.race([(async()=>{openPreview();await wait(100);r=await Native.call('pdf',{name:'test.pdf',margins:[2,2,2,3]});$('#preview').hidden=true})(),wait(25000)]);
   await T('PDF',()=>r==='saved'||r);
   await L('снимок3');await wait(3000);

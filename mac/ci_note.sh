@@ -1,6 +1,6 @@
 # Общие функции проверки: примечания к запуску видны без входа в GitHub
 note() {  # заголовок, уровень; текст из stdin
-  local body; body="$(cut -c1-600 | tail -c 60000)"
+  local body; body="$(cut -c1-1300 | tail -c 60000)"
   body="${body//'%'/%25}"; body="${body//$'\r'/}"; body="${body//$'\n'/%0A}"
   printf '::%s title=%s::%s\n' "$2" "$1" "${body:-пусто}"
 }

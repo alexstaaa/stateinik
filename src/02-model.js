@@ -80,7 +80,7 @@ function checks(p){const C=[],F=p.fmt,add=(n,s,m,to)=>C.push({n,s,m,to});
     const bad=affNums(a).filter(x=>!(+x>=1&&+x<=p.affs.length));if(bad.length)ap.push(n+': нет аффилиации '+bad.join(', '));else if(p.affs.length>1&&!affNums(a).length)ap.push(n+': не указан номер аффилиации')});
   const usedAff=new Set(au.flatMap(affNums));if(p.affs.length>1)p.affs.forEach((a,i)=>{if(!usedAff.has(String(i+1)))ap.push('аффилиация '+(i+1)+' ни к кому не относится')});
   if(au.length&&!p.affs.length)ap.push('не указана организация');if(au.length&&!au.some(a=>a.email.trim()))ap.push('нет почты для переписки');
-  add('Авторы',!au.length?'bad':ap.length?'warn':'ok',ap.length?list(ap)+'.':plural(au.length,'автор','автора','авторов')+', замечаний нет.','s-authors');
+  add('Авторы',!au.length?'bad':ap.length?'warn':'ok',!au.length?'Авторы не указаны.':ap.length?list(ap)+'.':plural(au.length,'автор','автора','авторов')+', замечаний нет.','s-authors');
   if(F.minAbs){const ar=htmlText(p.absRu).length,ae=htmlText(p.absEn).length;add('Аннотации (рус./англ.)',!ar||!ae?'bad':ar<F.minAbs||ae<F.minAbs?'warn':'ok',`Рус.: ${ar} зн., англ.: ${ae} зн. Нужно от ${F.minAbs} в каждой.`,'s-abs')}
   const kr=kwCount(p.kwRu),ke=kwCount(p.kwEn),out=n=>n<F.kwMin||n>F.kwMax;add('Ключевые слова',!kr||!ke?'bad':out(kr)||out(ke)||kr!==ke?'warn':'ok',`Рус.: ${kr}, англ.: ${ke}. Нужно ${F.kwMin}–${F.kwMax}, поровну на обоих языках.`,'s-kw');
   // текст
