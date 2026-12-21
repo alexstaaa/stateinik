@@ -13,7 +13,8 @@ import pathlib, sys
 sys.path.insert(0, 'mac')
 import make_installer
 p = pathlib.Path('Статейник.html'); s = p.read_text(encoding='utf-8')
-p.write_text(s.replace('</body>', '<script>\n' + pathlib.Path('mac/ci_selftest.js').read_text(encoding='utf-8') + '</script>\n</body>'), encoding='utf-8')
+i = s.rindex('</body>')                       # последний: такая же строка есть в коде экспорта в HTML
+p.write_text(s[:i] + '<script>\n' + pathlib.Path('mac/ci_selftest.js').read_text(encoding='utf-8') + '</script>\n' + s[i:], encoding='utf-8')
 m = pathlib.Path('mac/main.js'); s = m.read_text(encoding='utf-8')
 a = "function saveDialog(name) {\n"; assert s.count(a) == 1
 m.write_text(s.replace(a, a + "  return $.NSURL.fileURLWithPath($(" + repr(sys.argv[1] + '/') + " + name));\n"), encoding='utf-8')   # без окна: в CI некому нажать кнопку
@@ -33,7 +34,7 @@ sleep 7
   if pgrep -x droplet >/dev/null; then echo "ТЕСТ FAIL приложение не закрылось"; else echo "ТЕСТ ok   приложение закрылось"; fi
   if grep -lq "записано перед выходом" "${SUPPORT}"/projects/*.json; then echo "ТЕСТ ok   правка перед выходом сохранена"; else echo "ТЕСТ FAIL правка перед выходом потеряна"; fi
   ls -la "${OUT}" "${HOME}/.Trash" "${SUPPORT}" "${SUPPORT}/projects" 2>&1
-  file "${OUT}/test.pdf" "${OUT}/test.docx"
+  echo "--- файлы"; file "${OUT}/test.pdf" "${OUT}/test.docx"
 } | tee "${W}/result.txt" | note "самопроверка: итог" notice
 [ -s "${OUT}/test.pdf" ] && { sips -s format png "${OUT}/test.pdf" --out "${OUT}/pdf-page.png" >/dev/null 2>&1; shotfile "${OUT}/pdf-page.png" pdf-page; }
 crashes
