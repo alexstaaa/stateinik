@@ -14,12 +14,64 @@ sys.path.insert(0, 'mac')
 import make_installer
 p = pathlib.Path('Статейник.html'); s = p.read_text(encoding='utf-8')
 i = s.rindex('</body>')                       # последний: такая же строка есть в коде экспорта в HTML
-p.write_text(s[:i] + '<script>\n' + pathlib.Path('mac/ci_selftest.js').read_text(encoding='utf-8') + '</script>\n' + s[i:], encoding='utf-8')
+p.write_text(s[:i] + '<script>\n' + pathlib.Path('mac/ci_selftest2.js').read_text(encoding='utf-8') + pathlib.Path('mac/ci_selftest.js').read_text(encoding='utf-8') + '</script>\n' + s[i:], encoding='utf-8')
 m = pathlib.Path('mac/main.js'); s = m.read_text(encoding='utf-8')
 a = "function saveDialog(name) {\n"; assert s.count(a) == 1
-m.write_text(s.replace(a, a + "  return $.NSURL.fileURLWithPath($(" + repr(sys.argv[1] + '/') + " + name));\n"), encoding='utf-8')   # без окна: в CI некому нажать кнопку
+m.write_text(s.replace(a, a + "  if (!/^Окно/.test(name)) return $.NSURL.fileURLWithPath($(" + repr(sys.argv[1] + '/') + " + name));\n"), encoding='utf-8')   # без окна, кроме файлов «Окно…»: там кнопки нажимает этот сценарий
 make_installer.build(pathlib.Path('.'))
 PY
+D=/tmp/stjtest
+rm -rf /tmp/stjtest
+python3 mac/ci_fixtures.py "${D}"
+textutil -convert docx "${D}/word.html" -output "${D}/word.docx" 2>&1 | note "word.docx" notice
+cat > "${W}/menu.applescript" <<'AS'
+on run argv
+  tell application "System Events" to tell (first process whose bundle identifier is "ru.statejnik.app")
+    set frontmost to true
+    delay 0.5
+    click menu item (item 2 of argv) of menu 1 of menu bar item (item 1 of argv) of menu bar 1
+  end tell
+end run
+AS
+cat > "${W}/go.applescript" <<'AS'
+on run argv
+  tell application "System Events"
+    keystroke "g" using {command down, shift down}
+    delay 2
+    keystroke (item 1 of argv)
+    delay 1.5
+    key code 36
+    delay 2
+  end tell
+end run
+AS
+key() { osascript -e "tell application \"System Events\" to key code $1"; }
+# выполняет просьбы «ДЕЛО …» из журнала, пока не появится КОНЕЦ
+helper() {
+  local done=0 idle=0 total line what arg n=0
+  while [ "${idle}" -lt 90 ]; do
+    grep "ТЕСТ ДЕЛО " "${LOG}" 2>/dev/null | sed 's/^.*ТЕСТ ДЕЛО //' > "${W}/jobs.txt"
+    total="$(wc -l < "${W}/jobs.txt" | tr -d ' ')"
+    if [ "${total}" -le "${done}" ]; then
+      grep -q "ТЕСТ КОНЕЦ\$" "${LOG}" && return 0
+      idle=$((idle+1)); sleep 1; continue
+    fi
+    done=$((done+1)); idle=0
+    line="$(sed -n "${done}p" "${W}/jobs.txt")"; what="${line%% *}"; arg="${line#* }"
+    echo "> ${line}"
+    case "${what}" in
+      меню) osascript "${W}/menu.applescript" "${arg%%|*}" "${arg#*|}" ;;
+      окно) n=$((n+1)); osascript "${W}/go.applescript" "${arg}"; shot "panel${n}" >/dev/null; key 36 ;;
+      esc) key 53 ;;
+      файл) open -b ru.statejnik.app "${arg}" ;;
+      снимок) shot "${arg}" >/dev/null ;;
+      картинка)
+        osascript -l JavaScript -e 'ObjC.import("AppKit"); var b=$.NSPasteboard.generalPasteboard; b.clearContents; b.setDataForType($.NSData.dataWithContentsOfFile("/tmp/stjtest/pic.png"), "public.png")'
+        osascript -e 'tell application id "ru.statejnik.app" to activate' -e 'delay 1' -e 'tell application "System Events" to keystroke "v" using command down' ;;
+    esac
+  done
+  return 1
+}
 rm -f "${LOG}"
 bash "Установить Статейник.command" 2>&1 | tail -25 | note "самопроверка: установщик" notice
 waitlog() { local i=0; until grep -q "ТЕСТ $1\$" "${LOG}" 2>/dev/null; do i=$((i+1)); [ "${i}" -gt "$2" ] && return 1; sleep 1; done; }
@@ -29,20 +81,26 @@ fi
 waitlog снимок 60 && sleep 1 && shot editor
 waitlog снимок2 30 && sleep 1 && shot preview
 waitlog снимок3 60 && sleep 1 && shot after-pdf
-waitlog КОНЕЦ 30
+cp "${OUT}/test.docx" "${D}/own.docx"
+( i=0; until ls "${OUT}"/*.stj.json >/dev/null 2>&1 || [ "${i}" -gt 120 ]; do i=$((i+1)); sleep 0.5; done; cp "${OUT}"/*.stj.json "${D}/proj.stj.json" ) &
+helper 2>&1 | note "нажатия" notice
 osascript -e 'tell application id "ru.statejnik.app" to quit' 2>&1 | note "выход" notice
 sleep 7
+if pgrep -x droplet >/dev/null; then CLOSED=no; else CLOSED=yes; fi
+open -b ru.statejnik.app; waitlog КОНЕЦ2 40; sleep 1; shot second-start
+osascript -e 'tell application id "ru.statejnik.app" to quit' >/dev/null 2>&1; sleep 3
 {
-  grep -v "ТЕСТ правка" "${LOG}"
-  if pgrep -x droplet >/dev/null; then echo "ТЕСТ FAIL приложение не закрылось"; else echo "ТЕСТ ok   приложение закрылось"; fi
+  grep -vE "ТЕСТ (правка|ДЕЛО)" "${LOG}" | cut -c12-19,25-
+  if [ "${CLOSED}" = no ]; then echo "ТЕСТ FAIL приложение не закрылось"; else echo "ТЕСТ ok   приложение закрылось"; fi
   if grep -lq "записано перед выходом" "${SUPPORT}"/projects/*.json; then echo "ТЕСТ ok   правка перед выходом сохранена"; else echo "ТЕСТ FAIL правка перед выходом потеряна"; fi
-  ls -la "${OUT}" "${HOME}/.Trash" "${SUPPORT}" "${SUPPORT}/projects" 2>&1
-  echo "--- файлы"; file "${OUT}/test.pdf" "${OUT}/test.docx"
+  for f in "Окно сохранения.docx" "Окно сохранения.pdf"; do if [ -s "${D}/saved/${f}" ]; then echo "ТЕСТ ok   в выбранной папке: ${f}"; else echo "ТЕСТ FAIL нет файла ${f}"; fi; done
+  file "${D}"/saved/* "${OUT}/test.pdf"
 } | tee "${W}/result.txt" | note "самопроверка: итог" notice
 # примечание вмещает 4 КБ, поэтому журнал правки идёт частями
 grep "ТЕСТ правка" "${LOG}" | cut -c26- | split -l 3 - "${W}/edit."
 for f in "${W}"/edit.*; do [ -f "${f}" ] && cut -c1-1300 "${f}" | note "журнал правки ${f##*.}" notice; done
 grep "FAIL" "${W}/result.txt" | note "не прошло" warning
+cp "${LOG}" "${OUT}/log.txt"; cp -R "${D}/saved" "${OUT}/" 2>/dev/null
 [ -s "${OUT}/test.pdf" ] && { sips -s format png "${OUT}/test.pdf" --out "${OUT}/pdf-page.png" >/dev/null 2>&1; shotfile "${OUT}/pdf-page.png" pdf-page; }
 crashes
-! grep -q "ТЕСТ FAIL" "${W}/result.txt" && grep -q "ТЕСТ КОНЕЦ" "${W}/result.txt"
+! grep -q "ТЕСТ FAIL" "${W}/result.txt" && grep -q "ТЕСТ КОНЕЦ2" "${W}/result.txt"

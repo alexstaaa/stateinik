@@ -5,6 +5,8 @@
   const T=async(n,f)=>{try{const r=await f();await L((r===true?'ok   ':'FAIL ')+n+(r===true?'':' → '+JSON.stringify(r)))}catch(e){await L('FAIL '+n+' → '+(e&&e.stack||e))}};
   const caret=()=>{const ed=$('[data-ed="sec:intro"]');ed.focus();const s=getSelection();s.selectAllChildren(ed);s.collapseToEnd();noteCaret();return ed};
   await wait(1500);
+  // второй запуск: проекты должны открыться такими, какими их закрыли
+  {const o=Object.values(App.projects).find(q=>q.notes==='записано перед выходом');if(o){await T('проекты на месте после перезапуска',()=>App.cur===o.id&&o.figs.length>1&&o.refs.length===2&&!!$('#editor .fx math')&&Object.values(App.projects).some(q=>q.titleRu==='Большая рукопись')||[App.cur===o.id,o.figs.length,o.refs.length]);await L('КОНЕЦ2');return}}
   await L('движок '+navigator.userAgent);
   await T('хранилище — файлы',()=>Store.mode==='native'||Store.mode);
   await T('новый проект записан',async()=>{actions.newProject();await wait(600);return (await Native.call('list')).some(s=>JSON.parse(s).id===App.cur)});
@@ -49,5 +51,6 @@
   let r='нет ответа';await Promise.race([(async()=>{openPreview();await wait(100);r=await Native.call('pdf',{name:'test.pdf',margins:[2,2,2,3]});$('#preview').hidden=true})(),wait(25000)]);
   await T('PDF',()=>r==='saved'||r);
   await L('снимок3');await wait(3000);
-  p.notes='записано перед выходом';markDirty();await L('КОНЕЦ');
+  await part2(T,L,wait);
+  P().notes='записано перед выходом';markDirty();await L('КОНЕЦ');
 })();
