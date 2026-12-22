@@ -57,15 +57,18 @@
 
 ### Программа (DMG)
 
-1. Откройте [успешные сборки](https://github.com/alexstaaa/stateinik/actions/workflows/dmg.yml?query=branch%3Amain+is%3Asuccess) и выберите верхнюю. Для скачивания нужно войти в GitHub.
-2. Внизу страницы, в разделе **Artifacts**, скачайте архив под свою macOS.
-3. Откройте `Statejnik-….dmg` из папки `out` и перетащите программу в «Программы».
+| Ваша macOS | Файл |
+|---|---|
+| macOS 26 | [Statejnik-macos-26.dmg](https://github.com/alexstaaa/stateinik/releases/latest/download/Statejnik-macos-26.dmg) |
+| macOS 15 | [Statejnik-macos-15.dmg](https://github.com/alexstaaa/stateinik/releases/latest/download/Statejnik-macos-15.dmg) |
+
+Откройте DMG и перетащите «Статейник» в «Программы». Прежние версии лежат в [Releases](https://github.com/alexstaaa/stateinik/releases).
 
 > [!NOTE]
 > Программа не подписана платным сертификатом Apple, поэтому первый запуск macOS не разрешит.
 > Откройте **Системные настройки → Конфиденциальность и безопасность** и внизу нажмите **«Всё равно открыть»**. Это нужно один раз.
 
-### Установщик (вход в GitHub не нужен)
+### Установщик
 
 Скачайте [архив для Mac](https://github.com/alexstaaa/stateinik/raw/main/%D0%A1%D1%82%D0%B0%D1%82%D0%B5%D0%B9%D0%BD%D0%B8%D0%BA%20%D0%B4%D0%BB%D1%8F%20Mac.zip) и распакуйте его. В Терминале напечатайте `bash` и пробел, перетащите туда файл «Установить Статейник.command» и нажмите Enter. Подробности лежат в архиве, в файле «Как установить на Mac.txt».
 
@@ -111,4 +114,4 @@ bash "Установить Статейник.command" --dmg out
 | `mac/` | оболочка для macOS (JXA и WKWebView), установщик, самопроверка |
 | `.github/workflows/` | сборка DMG и проверка на настоящих Mac |
 
-При каждом изменении программы GitHub устанавливает её на macOS 15 и 26 и проходит основные действия: загрузку Word и Excel, поиск, сохранение DOCX и PDF, печать, выход и повторный запуск.
+При каждом изменении программы GitHub устанавливает её на macOS 15 и 26 и проходит основные действия: загрузку Word и Excel, поиск, сохранение DOCX и PDF, печать, выход и повторный запуск. Метка вида `v2.1` после успешной проверки сама создаёт релиз с DMG.
