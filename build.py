@@ -6,7 +6,7 @@ sys.stdout.reconfigure(encoding='utf-8')      # консоль Windows без э
 ROOT = pathlib.Path(__file__).resolve().parent
 SRC = ROOT / 'src'
 CSP = ("default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; "
-       "connect-src https://api.crossref.org https://eutils.ncbi.nlm.nih.gov; base-uri 'none'; form-action 'none'")
+       "connect-src https://api.crossref.org https://eutils.ncbi.nlm.nih.gov https://api.openalex.org https://doaj.org; base-uri 'none'; form-action 'none'")
 
 
 def read(p):

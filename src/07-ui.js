@@ -76,7 +76,7 @@ ${p.sections.map((s,i)=>sectionCard(s,i,p.sections.length)).join('')}
 <section class="card" id="s-refs"><h3>Литература</h3>
  <div class="row" style="margin:10px 0"><label class="row">Стиль описаний <select id="refstyle" style="width:auto">${Object.entries(REF_STYLES).map(([k,t])=>`<option value="${k}" ${k===p.fmt.refStyle?'selected':''}>${t}</option>`).join('')}</select></label><button data-act="refOrder" data-by="text">По порядку упоминания</button><button data-act="refOrder" data-by="alpha">По алфавиту</button><button data-act="refCheck">Сверить с Crossref</button></div>
  <div id="reflist"></div>
- <div class="reftabs" style="margin-top:14px"><button data-act="refTab" data-t="quick">Быстрый ввод</button><button data-act="refTab" data-t="step">По полям</button></div>
+ <div class="reftabs" style="margin-top:14px"><button data-act="refTab" data-t="search">Поиск статей</button><button data-act="refTab" data-t="quick">Быстрый ввод</button><button data-act="refTab" data-t="step">По полям</button></div>
  <div class="refpane" id="refpane"></div></section>
 <section class="card" id="s-notes"><h3>Заметки</h3><div class="hint">Только для вас: в документ не попадают.</div><textarea data-k="notes" rows="4" style="margin-top:8px"></textarea></section>`;
   $$('#editor [data-k]').forEach(el=>el.value=p[el.dataset.k]||'');
@@ -149,6 +149,7 @@ function focusCell(r,c){const el=$(`[data-cell="${r},${c}"]`);if(el){el.focus();
 /* --- литература --- */
 function renderRefs(){const p=P(),used=new Set(usedRefs(p)),n=p.refs.length;$('#reflist').innerHTML=n?p.refs.map((r,i)=>`<div class="refrow ${used.has('ref:'+r.id)?'':'un'}"><span class="num" title="${used.has('ref:'+r.id)?'':'На источник нет ссылки в тексте'}">${i+1}.</span><div class="grow"><textarea rows="2" data-list="refs" data-i="${i}" data-f="text" aria-label="Источник ${i+1}">${esc(r.text)}</textarea>${p.fmt.refsEn?`<textarea rows="2" data-list="refs" data-i="${i}" data-f="textEn" placeholder="${esc(cyr(r.text)?translit(r.text):r.text)}">${esc(r.textEn)}</textarea>`:''}</div><button class="icon" data-act="citeRef" data-i="${i}" title="Вставить ссылку у курсора">[${i+1}]</button>${r.data?`<button class="icon" data-act="editRef" data-i="${i}" title="Изменить по полям">✎</button>`:''}${ctl('refs',i,n)}</div>`).join(''):'<div class="empty">Список литературы пуст</div>'}
 function renderRefPane(){$$('.reftabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===App.refTab));const p=P(),n=p.refs.length+1,ed=App.editRef&&p.refs.find(r=>r.id===App.editRef);
+  if(App.refTab==='search'){renderSearchPane();return}
   if(App.refTab==='quick'){$('#refpane').innerHTML=`<label class="f" style="margin-top:0">Вставьте готовые ссылки, DOI или PMID, каждый источник с новой строки</label><textarea id="qa" rows="4" placeholder="10.1093/milmed/usx086"></textarea>
    <div class="row" style="margin-top:8px"><button class="primary" data-act="quickAdd">Добавить</button><button data-act="refImport">Загрузить RIS, BibTeX, NBIB…</button><span class="hint" id="qamsg" style="margin:0"></span></div>
    <div class="hint" style="margin-top:10px">Описания по DOI берутся из Crossref, по PMID — из PubMed (нужен интернет). Сюда же можно вставить текст в формате RIS или BibTeX из Zotero, Mendeley, eLibrary.</div>`;return}
@@ -347,7 +348,8 @@ const actions={
   tblXlsx:()=>pickFiles('#file-xlsx',['xlsx','csv','tsv','txt'],false,fs=>onTableFile(fs[0])),
   tblPaste:async()=>{let s='';try{s=await navigator.clipboard.readText()}catch(e){}if(s&&s.trim()){const t=curTbl();if(t.rows.flat().some(x=>x)&&!await ask('Заменить содержимое таблицы данными из буфера?','Заменить'))return;setTableRows(parseDelimited(s));return}
     openModal('Вставка таблицы','<div class="hint">Скопируйте ячейки в Excel, Numbers или Word и вставьте сюда.</div><textarea id="pastearea" rows="8" style="margin-top:10px"></textarea>',[['Отмена',null],['Вставить',()=>{const s=$('#pastearea').value;if(s.trim())setTableRows(parseDelimited(s))},'primary']])},
-  refTab:e=>{App.refTab=e.dataset.t;renderRefPane()},quickAdd:()=>addRefs($('#qa').value),refImport:()=>pickFiles('#file-refs',['ris','bib','nbib','txt'],false,async f=>addRefs(await fileText(f[0]))),refOrder:e=>runOrder(e.dataset.by),refCheck,
+  refTab:e=>{App.refTab=e.dataset.t;renderRefPane()},srGo:()=>{Srch.q=$('#srq').value;runSearch()},srMore:()=>runSearch(true),srAdd:e=>addFound(+e.dataset.i,e),srWeb:e=>{Srch.q=$('#srq').value;searchWeb(e.dataset.w)},findArticles:()=>{if(!P())return;App.refTab='search';renderRefPane();goTo('s-refs');setTimeout(()=>{const q=$('#srq');if(q){q.scrollIntoView({block:'center'});q.focus()}},60)},
+  quickAdd:()=>addRefs($('#qa').value),refImport:()=>pickFiles('#file-refs',['ris','bib','nbib','txt'],false,async f=>addRefs(await fileText(f[0]))),refOrder:e=>runOrder(e.dataset.by),refCheck,
   stepAdd:()=>{const p=P(),f=stepFields();if(!clean(f.title)){toast('Укажите хотя бы название источника',true);return}const nw=mkRef(f,p),ed=App.editRef&&p.refs.find(r=>r.id===App.editRef);if(ed)Object.assign(ed,nw,{id:ed.id,textEn:ed.textEn});else p.refs.push(nw);App.editRef=null;renderRefs();renderRefPane();markDirty();toast(ed?'Источник изменён':'Источник добавлен')},
   stepClear:()=>{App.editRef=null;renderRefPane()},editRef:e=>{App.editRef=P().refs[+e.dataset.i].id;App.refTab='step';renderRefPane();$('#refpane').scrollIntoView({block:'center'})},
   fillDoi:async()=>{const s=await askText('DOI или PMID','');if(!s||!s.trim())return;const doi=extractDoi(s),pm=/(\d{5,8})\s*$/.exec(s);let d=null;try{d=doi?await byDoi(doi):pm?await byPmid(pm[1]):null}catch(e){toast('Нет связи с базой: '+e.message,true);return}if(!d){toast('Запись не найдена',true);return}$$('[data-sf]').forEach(e=>e.value=d[e.dataset.sf]||'');updateStepPrev()},
@@ -417,7 +419,9 @@ ED.addEventListener('paste',async e=>{const cell=e.target.dataset&&e.target.data
   if(im.length&&!txt.trim()){const ids=await addFigFiles(im);if(ids&&ids.length&&ed.dataset.ed.startsWith('sec:'))insertXrefs(ids.map(i=>'fig:'+i),true);return}
   if(html)document.execCommand('insertHTML',false,sanitize(html));else if(txt){const L=txt.replace(/\r\n?/g,'\n').split(/\n+/);document.execCommand('insertHTML',false,L.length>1?L.filter(l=>l.trim()).map(l=>`<p>${esc(l)}</p>`).join(''):esc(txt))}
   if(ed.querySelector('.xref,.fx'))renumber(true);if(commit(ed))markDirty()});
-ED.addEventListener('keydown',e=>{const t=e.target;
+ED.addEventListener('input',e=>{if(e.target.id==='srq')Srch.q=e.target.value});
+ED.addEventListener('change',e=>{const t=e.target,S=Srch;if(t.dataset.src){S.off[t.dataset.src]=!t.checked}else if(t.id==='srfrom')S.from=t.value;else if(t.id==='srru')S.ru=t.checked;else if(t.id==='srsort'){S.sort=t.value;drawFound();return}else return;if(S.page&&S.done===clean(S.q))runSearch()});
+ED.addEventListener('keydown',e=>{const t=e.target;if(t.id==='srq'){if(e.key==='Enter'&&!e.isComposing){e.preventDefault();actions.srGo()}return}
   if(t.dataset.cell&&!e.isComposing){const[r,c]=t.dataset.cell.split(',').map(Number);if(e.key==='Enter'||e.key==='ArrowDown'){e.preventDefault();const tb=curTbl();if(e.key==='Enter'&&r===tb.rows.length-1){tb.rows.push(Array(tb.rows[0].length).fill(''));renderTables();markDirty()}focusCell(r+1,c)}else if(e.key==='ArrowUp'){e.preventDefault();focusCell(r-1,c)}return}
   if(t.closest&&t.closest('.ed')&&(e.key==='Backspace'||e.key==='Delete'))setTimeout(()=>renumber(),0)});
 // перетаскивание файлов

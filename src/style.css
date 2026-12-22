@@ -170,3 +170,13 @@ table.grid tr.hdr input{font-weight:700;background:var(--soft)}
  #pv-page img,#pv-page tr,#pv-page .eq{break-inside:avoid}
  #pv-page .kn{break-after:avoid}
 }
+.srcs{margin-top:8px;gap:6px 16px;font-size:13px}
+.srcs label{display:flex;align-items:center;gap:5px}
+.srcs select{width:auto}
+.found{max-height:60vh;overflow:auto;border:1px solid var(--line);border-radius:10px;margin-top:8px}
+.found>div{display:flex;gap:12px;align-items:flex-start;padding:10px 12px;border-bottom:1px solid var(--line)}
+.found>div:last-child{border-bottom:0}
+.found b{display:block;font-weight:600;line-height:1.35}
+.found .grow>span,.found small{display:block;margin-top:3px;font-size:13px;color:var(--muted)}
+.found small{font-size:12px}
+.found .num{white-space:nowrap;color:var(--accent);padding-top:4px}

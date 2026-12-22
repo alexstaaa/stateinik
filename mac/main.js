@@ -387,6 +387,7 @@ function buildMenu() {
     act('Найти и заменить…', 'find', 'f'),
     act('Найти далее', 'findNext', 'g'),
     act('Вставить ссылку…', 'xref', 'K'), null,
+    act('Найти статьи в базах…', 'findArticles'),
     act('Исправить типографику', 'typo'),
     item('Проверять правописание при вводе', 'toggleContinuousSpellChecking:')
   ]);

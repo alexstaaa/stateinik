@@ -77,10 +77,11 @@ async function getJson(url,ms=15000){const c=new AbortController(),t=setTimeout(
   try{const r=await fetch(url,{signal:c.signal});if(r.status===404)return null;if(!r.ok)throw new Error('ответ сервера '+r.status);return await r.json()}finally{clearTimeout(t)}}
 const byDoi=async doi=>{const j=await getJson('https://api.crossref.org/works/'+encodeURIComponent(doi));return j&&crossrefData(j.message)};
 const pmAuthor=a=>a.replace(/ ([A-Z]+)$/,(_,x)=>' '+x.split('').join('.')+'.');
+const pubmedData=m=>({kind:'j',authors:(m.authors||[]).map(a=>pmAuthor(a.name)).join(', '),title:detag(m.title),source:m.fulljournalname||m.source,year:(/\d{4}/.exec(m.pubdate)||[''])[0],volume:m.volume||'',issue:m.issue||'',pages:m.pages||'',doi:((m.articleids||[]).find(x=>x.idtype==='doi')||{}).value||''});
 async function byPmid(id){
   const j=await getJson('https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esummary.fcgi?db=pubmed&retmode=json&id='+id);
   const m=j&&j.result&&j.result[id];if(!m||m.error)return null;
-  return{kind:'j',authors:(m.authors||[]).map(a=>pmAuthor(a.name)).join(', '),title:detag(m.title),source:m.fulljournalname||m.source,year:(/\d{4}/.exec(m.pubdate)||[''])[0],volume:m.volume,issue:m.issue,pages:m.pages,doi:((m.articleids||[]).find(x=>x.idtype==='doi')||{}).value||''}}
+  return pubmedData(m)}
 
 /* --- RIS, NBIB (PubMed), BibTeX --- */
 function parseRis(t){const out=[];let r=null,last='';

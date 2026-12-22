@@ -10,6 +10,7 @@ async function part2(T,L,wait){
   const end=key=>{const ed=$(`[data-ed="${key}"]`);ed.focus();const s=getSelection();s.selectAllChildren(ed);s.collapseToEnd();noteCaret();return ed};
 
   await T('PubMed',async()=>{const d=await byPmid('31978945');return !!d&&/coronavirus/i.test(d.title)||d});
+  await T('поиск статей по базам',async()=>{Srch.q='dry eye tear film';actions.findArticles();await runSearch();const s=Object.entries(Srch.stat).map(([k,v])=>k+': '+(v.err||v.got)).join(', ');await L('ok   ответы баз: '+s);const n=P().refs.length;await addFound(0,$('[data-act="srAdd"]'));const r=P().refs[n];await act('снимок search');await wait(3000);P().refs.length=n;renderRefs();App.refTab='quick';renderRefPane();return Srch.items.length>10&&!!r&&r.text.length>40||[s,Srch.items.length]});
   await T('источники из RIS, BibTeX и NBIB',async()=>{const q=newProject();
     await addRefsText('TY  - JOUR\nAU  - Иванов, И. И.\nTI  - Первая\nJO  - Журнал\nPY  - 2020\nER  - \n',q);
     await addRefsText('@article{a, author={Petrov, P.}, title={Second}, journal={J}, year={2021}}',q);

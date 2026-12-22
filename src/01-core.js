@@ -1,5 +1,5 @@
 /* ===== общие утилиты ===== */
-const VERSION='2.0';
+const VERSION='2.1';
 const $=(s,r=document)=>r.querySelector(s);
 const $$=(s,r=document)=>[...r.querySelectorAll(s)];
 const isMac=/Mac|iPhone|iPad/.test(navigator.platform||'')||/Mac OS X/.test(navigator.userAgent);
