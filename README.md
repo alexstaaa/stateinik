@@ -4,7 +4,7 @@
 
 # Статейник
 
-**Собирает научную статью для Mac: от черновика до DOCX, оформленного по ГОСТу**
+**Программа для Mac, которая собирает научную статью: от черновика до DOCX по ГОСТу**
 
 [![Проверка на macOS](https://github.com/alexstaaa/stateinik/actions/workflows/dmg.yml/badge.svg?branch=main)](https://github.com/alexstaaa/stateinik/actions/workflows/dmg.yml)
 
