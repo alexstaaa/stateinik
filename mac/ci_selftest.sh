@@ -60,24 +60,49 @@ tell application "System Events" to tell (first process whose bundle identifier 
     if exists sheet 1 of window 1 then exit repeat
     delay 0.5
   end repeat
-  delay 2
+  delay 3
   log "sheets: " & (count of sheets of window 1) & ", windows: " & (count of windows)
+  set seen to ""
+  set cancelButton to missing value
   try
-    log (name of every button of sheet 1 of window 1)
+    set els to entire contents of sheet 1 of window 1
+    repeat with e in els
+      try
+        if (role of e) is "AXButton" then
+          set seen to seen & (name of e as text) & "; "
+          if (name of e as text) is in {"Cancel", "Отменить", "Отмена"} then set cancelButton to contents of e
+        end if
+      end try
+    end repeat
+  on error m
+    log "содержимое окна: " & m
   end try
-  try
-    click button "Cancel" of sheet 1 of window 1
-    return "button"
-  end try
-  key code 53
-  return "esc"
+  log "кнопки: " & seen
+  repeat with k from 1 to 6
+    if not (exists sheet 1 of window 1) then return "окно закрыто, нажатий: " & (k - 1)
+    if (k mod 2) is 1 and cancelButton is not missing value then
+      try
+        click cancelButton
+        log "нажата кнопка отмены"
+      on error m
+        log "кнопка отмены: " & m
+      end try
+    else
+      set frontmost to true
+      key code 53
+      log "нажат esc"
+    end if
+    delay 4
+  end repeat
+  if exists sheet 1 of window 1 then return "окно печати НЕ закрылось"
+  return "окно закрыто, нажатий: 6"
 end tell
 AS
 key() { osascript -e "tell application \"System Events\" to key code $1"; }
 # выполняет просьбы «ДЕЛО …» из журнала, пока не появится КОНЕЦ
 helper() {
   local done=0 idle=0 total line what arg n=0
-  while [ "${idle}" -lt 90 ]; do
+  while [ "${idle}" -lt 170 ]; do
     grep "ТЕСТ ДЕЛО " "${LOG}" 2>/dev/null | sed 's/^.*ТЕСТ ДЕЛО //' > "${W}/jobs.txt"
     total="$(wc -l < "${W}/jobs.txt" | tr -d ' ')"
     if [ "${total}" -le "${done}" ]; then
@@ -124,12 +149,15 @@ osascript -e 'tell application id "ru.statejnik.app" to quit' >/dev/null 2>&1; s
   if grep -lq "записано перед выходом" "${SUPPORT}"/projects/*.json; then echo "ТЕСТ ok   правка перед выходом сохранена"; else echo "ТЕСТ FAIL правка перед выходом потеряна"; fi
   for f in "Окно сохранения.docx" "Окно сохранения.pdf"; do if [ -s "${D}/saved/${f}" ]; then echo "ТЕСТ ok   в выбранной папке: ${f}"; else echo "ТЕСТ FAIL нет файла ${f}"; fi; done
   file "${D}"/saved/* "${OUT}/test.pdf"
-} | tee "${W}/result.txt" | note "самопроверка: итог" notice
+} > "${W}/result.txt"
+cat "${W}/result.txt"
+grep "ТЕСТ" "${W}/result.txt" | cut -c1-200 | split -l 22 - "${W}/part."
+for f in "${W}"/part.*; do note "итог ${f##*.}" notice < "${f}"; done
 # примечание вмещает 4 КБ, поэтому журнал правки идёт частями
 grep "ТЕСТ правка" "${LOG}" | cut -c26- | split -l 3 - "${W}/edit."
 for f in "${W}"/edit.*; do [ -f "${f}" ] && cut -c1-1300 "${f}" | note "журнал правки ${f##*.}" notice; done
 grep "FAIL" "${W}/result.txt" | note "не прошло" warning
 cp "${LOG}" "${OUT}/log.txt"; cp -R "${D}/saved" "${OUT}/" 2>/dev/null
-[ -s "${OUT}/test.pdf" ] && { sips -s format png "${OUT}/test.pdf" --out "${OUT}/pdf-page.png" >/dev/null 2>&1; shotfile "${OUT}/pdf-page.png" pdf-page; }
+[ -s "${OUT}/test.pdf" ] && { sips -s format png "${OUT}/test.pdf" --out "${OUT}/pdf-page.png" >/dev/null 2>&1; }
 crashes
 ! grep -q "ТЕСТ FAIL" "${W}/result.txt" && grep -q "ТЕСТ КОНЕЦ2" "${W}/result.txt"
