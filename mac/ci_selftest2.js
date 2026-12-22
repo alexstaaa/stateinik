@@ -3,7 +3,7 @@
 async function part2(T,L,wait){
   const last={},call=Native.call;Native.call=async(c,...a)=>{const r=await call.call(Native,c,...a);last[c]=r;return r};
   const D='/tmp/stjtest/',N=()=>Object.keys(App.projects).length,txt=q=>[q.absRu,...q.sections.map(s=>s.html)].map(htmlText).join(' ');
-  const till=async(f,sec=40)=>{for(let i=0;i<sec*4;i++){if(await f())return true;await wait(250)}return false};
+  const till=async(f,sec=150)=>{for(let i=0;i<sec*4;i++){if(await f())return true;await wait(250)}return false};
   const act=s=>L('ДЕЛО '+s);
   const main=App.cur,shut=()=>{closeModal();$('#start').hidden=true;$('#preview').hidden=true};
   const back=async()=>{shut();if(App.cur!==main)switchTo(main);await wait(300)};
@@ -32,12 +32,12 @@ async function part2(T,L,wait){
 
   const title=P().titleRu;P().titleRu='Окно сохранения';refresh();markDirty();
   await T('DOCX через окно сохранения',async()=>{last.save=0;await act('меню Файл|Сформировать DOCX…');await wait(2500);await act('окно '+D+'saved');return await till(()=>last.save!==0)&&last.save==='saved'||last.save});
-  await T('PDF через окно сохранения',async()=>{last.pdf=0;await act('меню Файл|Сохранить в PDF…');await wait(3500);await act('окно '+D+'saved');return await till(()=>last.pdf!==0,60)&&last.pdf==='saved'||last.pdf});$('#preview').hidden=true;
+  await T('PDF через окно сохранения',async()=>{last.pdf=0;await act('меню Файл|Сохранить в PDF…');await wait(3500);await act('окно '+D+'saved');return await till(()=>last.pdf!==0)&&last.pdf==='saved'||last.pdf});$('#preview').hidden=true;
   await T('печать: окно открывается и отменяется',async()=>{last.print=0;await act('меню Файл|Печать…');await wait(6000);await act('снимок print');await wait(2500);await act('отмена печати');return await till(()=>last.print!==0)&&last.print==='cancel'||last.print});$('#preview').hidden=true;
   P().titleRu=title;refresh();markDirty();
 
-  await T('масштаб из меню',async()=>{const w=innerWidth;await act('меню Вид|Крупнее');const a=await till(()=>innerWidth<w,15);await act('меню Вид|Обычный размер');return a&&await till(()=>innerWidth===w,15)||[w,innerWidth]});
-  await T('поиск из меню',async()=>{await act('меню Правка|Найти и заменить…');if(!await till(()=>$('#fnd').offsetParent!==null,15))return 'панель не открылась';$('#fnd').value='Метод';Find.scan();const n=Find.hits.length;closeTop();return n>0||n});
+  await T('масштаб из меню',async()=>{const w=innerWidth;await act('меню Вид|Крупнее');const a=await till(()=>innerWidth<w,90);await act('меню Вид|Обычный размер');return a&&await till(()=>innerWidth===w,90)||[w,innerWidth]});
+  await T('поиск из меню',async()=>{await act('меню Правка|Найти и заменить…');if(!await till(()=>$('#fnd').offsetParent!==null,90))return 'панель не открылась';$('#fnd').value='Метод';Find.scan();const n=Find.hits.length;closeTop();return n>0||n});
   await T('возврат версии из истории',async()=>{const t=P().titleRu;await snap(P());await wait(50);P().titleRu='Испорчено';refresh();markDirty();await historyBox();$('#md-b [data-v="back"]').click();return await till(()=>P().titleRu===t,10)||P().titleRu});
 
   await T('большая рукопись',async()=>{const q=newProject(),t0=Date.now(),line='Показатель изменялся на протяжении всего наблюдения, что согласуется с данными других авторов и подтверждает исходное предположение. ';

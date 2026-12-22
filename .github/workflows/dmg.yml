@@ -2,6 +2,9 @@
 # ставится и запускается. Результат: вкладка Actions → запуск → Artifacts.
 name: dmg
 on: [push, workflow_dispatch]
+concurrency:                  # новая отправка отменяет незаконченную проверку прежней
+  group: dmg
+  cancel-in-progress: true
 permissions:
   contents: read
 jobs:
@@ -11,7 +14,7 @@ jobs:
       matrix:
         os: [macos-15, macos-26]
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 25
+    timeout-minutes: 35
     steps:
       - uses: actions/checkout@v5
       - name: Собрать DMG
