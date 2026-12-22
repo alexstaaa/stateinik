@@ -97,16 +97,56 @@ html[data-skin] #preview{background:var(--wall)}
 html[data-skin=glass]{--ring:rgba(10,111,232,.45);--ring2:rgba(10,111,232,.2);--accent:#0a6fe8;--tint:linear-gradient(#2f8dff,#0a6fe8);--onaccent:#fff;--accent2:rgba(10,111,232,.12);--ink:#16202e;--muted:#5a6679;--line:rgba(40,60,100,.13);--line2:rgba(40,60,100,.3);
   --panel:rgba(255,255,255,.82);--card:rgba(255,255,255,.7);--paper:#fff;--field:#fff;--inner:rgba(255,255,255,.65);--soft:rgba(60,90,150,.06);--hover:rgba(50,80,140,.09);--sel:rgba(255,255,255,.78);--btn:rgba(60,90,150,.1);--btnh:rgba(60,90,150,.17);
   --glass:rgba(255,255,255,.46);--glass2:rgba(255,255,255,.72);--solid:#eef3fb;--gloss:rgba(255,255,255,.55);--gloss2:rgba(255,255,255,.22);--lift:1.04;--veil:rgba(196,206,220,.45);
-  --wall:radial-gradient(90% 80% at 12% 0%,#f3f6fa,transparent),radial-gradient(80% 80% at 100% 100%,#ccd6e3,transparent),#dde4ed}
+  --wall:radial-gradient(62% 58% at 24% -6%,#fff3df,transparent),radial-gradient(70% 70% at 100% 0%,#c7dbfb,transparent),linear-gradient(170deg,#eaf0fa,#cddcf3);--orb1:#fdfdff,#a9c6f7 60%,#7ba6ee;--orb2:#fffefa,#fdeed8 62%,#f3dcc0;--orbo:.8;--glow:rgba(255,255,255,.75)}
 html[data-skin=glass][data-theme=dark]{--ring:rgba(92,171,255,.45);--ring2:rgba(92,171,255,.2);--accent:#5cabff;--tint:linear-gradient(#3a96ff,#0f6fe0);--onaccent:#fff;--accent2:rgba(92,171,255,.18);--ink:#eef3fb;--muted:#a3b0c4;--line:rgba(255,255,255,.12);--line2:rgba(255,255,255,.3);
   --panel:rgba(30,38,49,.84);--card:rgba(48,58,74,.6);--paper:#1a212b;--field:#1a212b;--inner:rgba(24,31,41,.6);--soft:rgba(255,255,255,.05);--hover:rgba(255,255,255,.09);--sel:rgba(255,255,255,.15);--btn:rgba(255,255,255,.1);--btnh:rgba(255,255,255,.17);
   --glass:rgba(52,62,78,.46);--glass2:rgba(66,78,98,.7);--solid:#232c39;--gloss:rgba(255,255,255,.13);--gloss2:rgba(255,255,255,.05);--lift:1.1;--veil:rgba(6,10,20,.5);
-  --wall:radial-gradient(90% 80% at 12% 0%,#2a3442,transparent),radial-gradient(80% 80% at 100% 100%,#0e131b,transparent),#19202a}
+  --wall:radial-gradient(60% 52% at 24% -8%,#4b3f36,transparent),radial-gradient(70% 70% at 100% 0%,#1c3b6b,transparent),linear-gradient(170deg,#182235,#0c121d);--orb1:#6f9fee,#2c5bb0 60%,#163a7d;--orb2:#8d8078,#544b48 62%,#332f31;--orbo:.55;--glow:rgba(255,255,255,.13)}
 
 /* название раздела — просто текст, рамка появляется только при правке */
 html[data-skin] .cardhead input{background:none;border-color:transparent;padding:4px 8px}
 html[data-skin] .cardhead input:hover{background:var(--hover)}
 html[data-skin] .rt .bar{border-radius:19px}
+/* свет и глубина: два объёмных шара позади панелей, при прокрутке чуть смещаются */
+html[data-skin] body:before,html[data-skin] body:after{content:"";position:fixed;z-index:-1;border-radius:50%;opacity:var(--orbo);pointer-events:none;will-change:transform}
+html[data-skin] body:before{width:300px;height:300px;left:-70px;bottom:-40px;background:radial-gradient(circle at 34% 28%,var(--orb1));box-shadow:0 30px 70px rgba(60,100,180,.28);transform:translateY(calc(var(--sy,0)*150px))}
+html[data-skin] body:after{width:210px;height:210px;right:150px;top:-46px;background:radial-gradient(circle at 36% 30%,var(--orb2));box-shadow:0 24px 60px rgba(150,130,110,.18);transform:translateY(calc(var(--sy,0)*-110px))}
+html[data-skin] #main{z-index:0}
+html[data-skin] body{isolation:isolate}
+/* панель кнопок оживает в том разделе, с которым работают */
+html[data-skin] .rt .bar{transition:opacity .25s,box-shadow .3s,background .3s}
+html[data-skin] .rt:not(:hover):not(:focus-within) .bar{opacity:.42;box-shadow:none;background:none;-webkit-backdrop-filter:none;backdrop-filter:none}
+/* блик за указателем */
+html[data-skin] :is(#nav,#side){position:relative;background-image:radial-gradient(calc(var(--lo,0)*230px + 1px) circle at var(--mx,50%) var(--my,0px),var(--glow),transparent),linear-gradient(160deg,var(--gloss),transparent 22%,transparent 78%,var(--gloss2))}
+/* отметка раздела переезжает, а не перескакивает */
+html[data-skin] #nav:before{content:"";position:absolute;left:10px;right:10px;top:0;height:var(--ph,0px);transform:translateY(var(--py,0));border-radius:var(--rs);background:var(--sel);box-shadow:inset 0 1px 0 var(--spec),0 2px 8px var(--edge);transition:transform .38s cubic-bezier(.3,1.35,.5,1),height .25s}
+html[data-skin] #nav a{position:relative}
+html[data-skin] #nav a.active{background:none;box-shadow:none}
+html[data-skin] #nav a:not(.sub):before{background:var(--accent);opacity:1;transition:transform .3s cubic-bezier(.3,1.7,.5,1)}
+html[data-skin] #nav a:hover:before{transform:scale(1.16)}
+/* точка у раздела: закрашена, когда в нём есть текст */
+html[data-skin] #nav a.sub:before{content:"";flex:none;width:8px;height:8px;border-radius:50%;border:1.6px solid var(--muted);margin-left:-19px;margin-right:1px;transition:background .3s,border-color .3s,transform .3s}
+html[data-skin] #nav a.sub.has:before{background:var(--accent);border-color:var(--accent)}
+/* кольцо готовности */
+html[data-skin] #ready{display:grid;grid-template-columns:64px 1fr;column-gap:14px;align-items:center;margin:2px 0 12px}
+html[data-skin] #ready svg{grid-row:1/3;width:64px;height:64px;transform:rotate(-90deg)}
+html[data-skin] #ready circle{fill:none;stroke:var(--hover);stroke-width:7}
+html[data-skin] #ready #ring{stroke:var(--accent);stroke-linecap:round;stroke-dasharray:100;transition:stroke-dashoffset .9s cubic-bezier(.2,.9,.3,1),stroke .4s}
+html[data-skin] #ready.full #ring{stroke:var(--ok)}
+html[data-skin] #ready b{align-self:end;font-size:25px;line-height:1.1;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+html[data-skin] #ready span{align-self:start;font-size:12px;color:var(--muted)}
+/* отклик */
+html[data-skin] #editor>.card{transition:box-shadow .3s;box-shadow:0 2px 10px var(--edge)}
+html[data-skin] #editor>.card:focus-within{box-shadow:var(--drop)}
+html[data-skin] :is(button,.tab,.opt,.thumb){transition:transform .28s cubic-bezier(.3,1.6,.5,1),background .15s,box-shadow .2s,filter .15s}
+html[data-skin] :is(#top>button,.tab,button.primary,.opt):hover{transform:translateY(-1px)}
+html[data-skin] button:active{transform:scale(.95)}
+html[data-skin] .overlay:not([hidden])>:is(.modal,.startwrap){animation:pop .34s cubic-bezier(.25,1.25,.45,1)}
+@keyframes pop{from{opacity:0;transform:scale(.95) translateY(12px)}}
+html[data-skin] #savemsg:not(:empty):before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--ok);margin-right:7px;vertical-align:1px}
+html[data-skin] #toast{border-radius:999px;padding:11px 20px;transition:opacity .2s,transform .35s cubic-bezier(.3,1.5,.5,1);transform:translate(-50%,14px)}
+html[data-skin] #toast.on{transform:translate(-50%,0)}
+@media(prefers-reduced-motion:reduce){html[data-skin] .overlay>*{animation:none!important}html[data-skin] body:before,html[data-skin] body:after{transform:none}}
 /* узкое окно */
 @media(max-width:1120px){html[data-skin] #main{grid-template-columns:196px minmax(0,1fr) 256px}html[data-skin] #editor{padding:84px 282px 160px 222px}html[data-skin] #findbar{right:280px}html[data-skin] .card{padding:18px 18px 20px}}
 @media(max-width:860px){html[data-skin] #main{display:block;overflow:auto;padding-top:76px}html[data-skin] #editor{padding:0 12px 20px}html[data-skin] #side{margin:0 12px 20px}html[data-skin] #findbar{left:14px;right:14px}html[data-skin] .rt .bar{position:static}}

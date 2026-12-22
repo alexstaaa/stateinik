@@ -87,8 +87,8 @@ function refresh(){const y=$('#editor').scrollTop;App.lastRange=null;renderEdito
 
 const navItems=p=>[['s-params','Параметры','params'],['s-authors','Авторы'],['s-abs','Аннотация'],['s-kw','Ключевые слова'],...p.sections.map(s=>['sec-'+s.id,clean(s.title)||'Без названия','',1]),['s-figs','Рисунки','figs'],['s-tables','Таблицы','tables'],['s-extra','Дополнительно'],['s-refs','Литература','refs'],['s-notes','Заметки']];
 function renderNav(){const p=P();if(!p){$('#nav').innerHTML='';return}const miss=!clean(p.titleRu);
-  $('#nav').innerHTML='<div class="cap">Структура</div>'+navItems(p).map(([id,t,b,sub],i)=>`<a href="#${id}" data-act="nav" data-id="${id}" class="${sub?'sub':''}" title="${esc(t)}${i<9?' ('+MOD+(i+1)+')':''}"><span>${esc(t)}</span>${b==='params'?(miss?'<span class="badge w">!</span>':''):b?`<span class="badge">${p[b].length}</span>`:''}</a>`).join('');hiliteNav()}
-function hiliteNav(){const ed=$('#editor'),top=ed.getBoundingClientRect().top;let cur=null;for(const a of $$('#nav a')){const el=document.getElementById(a.dataset.id);if(el&&(!cur||el.getBoundingClientRect().top-top<=160))cur=a.dataset.id}$$('#nav a').forEach(a=>a.classList.toggle('active',a.dataset.id===cur))}
+  $('#nav').innerHTML='<div class="cap">Структура</div>'+navItems(p).map(([id,t,b,sub],i)=>`<a href="#${id}" data-act="nav" data-id="${id}" class="${sub?'sub'+(p.sections.some(s=>'sec-'+s.id===id&&htmlText(s.html))?' has':''):''}" title="${esc(t)}${i<9?' ('+MOD+(i+1)+')':''}"><span>${esc(t)}</span>${b==='params'?(miss?'<span class="badge w">!</span>':''):b?`<span class="badge">${p[b].length}</span>`:''}</a>`).join('');hiliteNav()}
+function hiliteNav(){const ed=$('#editor'),top=ed.getBoundingClientRect().top;let cur=null;for(const a of $$('#nav a')){const el=document.getElementById(a.dataset.id);if(el&&(!cur||el.getBoundingClientRect().top-top<=160))cur=a.dataset.id}$$('#nav a').forEach(a=>{const on=a.dataset.id===cur;a.classList.toggle('active',on);if(on){const s=$('#nav').style;s.setProperty('--py',a.offsetTop+'px');s.setProperty('--ph',a.offsetHeight+'px')}});document.body.style.setProperty('--sy',(-ed.scrollTop/Math.max(1,ed.scrollHeight-ed.clientHeight)).toFixed(3))}
 function goTo(id){const el=document.getElementById(id),ed=$('#editor');if(el)ed.scrollTop+=el.getBoundingClientRect().top-ed.getBoundingClientRect().top-84}
 
 function updateCounts(){const p=P();if(!p)return;const F=p.fmt;$$('#editor [data-cnt]').forEach(el=>{const k=el.dataset.cnt;let s='',w=false;
@@ -97,7 +97,9 @@ function updateCounts(){const p=P();if(!p)return;const F=p.fmt;$$('#editor [data
   else{const t=htmlText(getHtml(p,k));s=t?`${t.length} зн., ${plural(t.split(/\s+/).length,'слово','слова','слов')}`:''}
   el.textContent=s;el.classList.toggle('w',w)})}
 function updateStatus(){const p=P();if(!p){$('#checks').innerHTML='';$('#stats').innerHTML='';return}
-  $('#checks').innerHTML=checks(p).map(c=>`<button class="chk" data-act="goto" data-id="${c.to}"><span class="ic ${c.s}">${c.s==='ok'?'✓':'!'}</span><span>${c.n}<small>${esc(c.m)}</small></span></button>`).join('');
+  const C=checks(p),todo=C.filter(c=>c.s!=='ok').length,pc=Math.round(C.reduce((a,c)=>a+(c.s==='ok'?1:c.s==='warn'?.5:0),0)/C.length*100);
+  $('#ring').style.strokeDashoffset=100-pc;$('#ready').classList.toggle('full',!todo);$('#readyn').textContent=pc+'%';$('#readyt').textContent=todo?'Осталось проверить: '+plural(todo,'пункт','пункта','пунктов'):'Замечаний нет';
+  $('#checks').innerHTML=C.map(c=>`<button class="chk" data-act="goto" data-id="${c.to}"><span class="ic ${c.s}">${c.s==='ok'?'✓':'!'}</span><span>${c.n}<small>${esc(c.m)}</small></span></button>`).join('');
   const s=stats(p),f=n=>n.toLocaleString('ru-RU');
   $('#stats').innerHTML=[['Слов в тексте',f(s.words)],['Знаков с пробелами',f(s.chars)],['Знаков без пробелов',f(s.nosp)],['Со списком и аннотациями',f(s.all)],['Авторских листов',s.sheets.toFixed(2).replace('.',',')],['Страниц, примерно',s.pages]].map(([a,b])=>`<span>${a}</span><b>${b}</b>`).join('');
   updateCounts();renderNav()}
@@ -269,7 +271,7 @@ function settingsBox(){const S=App.settings;openModal('Настройки',`<lab
   $('#set-th').value=S.theme;$('#md-b').onchange=()=>{S.theme=$('#set-th').value;S.shortcuts=$('#set-sc').checked;const was=S.autosave;S.autosave=$('#set-as').checked;saveSettings();applyTheme();updateSaveState();if(S.autosave&&!was)App.dirty.forEach(schedule)}}
 const darkMq=window.matchMedia('(prefers-color-scheme: dark)');
 /* на время смены темы переходы выключены, иначе кнопки застревают между цветами */
-function applyTheme(){const t=App.settings.theme,R=document.documentElement,v=t==='dark'||t==='auto'&&darkMq.matches?'dark':'light';if(R.dataset.theme===v)return;R.classList.add('still');R.dataset.theme=v;setTimeout(()=>R.classList.remove('still'),200);if(Native)Native.call('theme',{dark:v==='dark'})}
+function applyTheme(){const t=App.settings.theme,R=document.documentElement,v=t==='dark'||t==='auto'&&darkMq.matches?'dark':'light';if(R.dataset.theme===v)return;R.classList.add('still');R.dataset.theme=v;void R.offsetWidth;R.classList.remove('still');if(Native)Native.call('theme',{dark:v==='dark'})}
 if(darkMq.addEventListener)darkMq.addEventListener('change',applyTheme);
 
 /* --- экспорт --- */
@@ -379,6 +381,8 @@ $('#fnd').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();
 $('#rpl').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();Find.one()}});
 
 const ED=$('#editor');
+/* блик на стекле идёт за указателем */
+document.addEventListener('pointermove',e=>{if(e.pointerType==='touch')return;cancelAnimationFrame(App.raf3);App.raf3=requestAnimationFrame(()=>{for(const id of ['#nav','#side']){const el=$(id),r=el.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top,near=x>-160&&y>-160&&x<r.width+160&&y<r.height+160;el.style.setProperty('--lo',near?1:0);if(near){el.style.setProperty('--mx',x+'px');el.style.setProperty('--my',y+el.scrollTop+'px')}}})},{passive:true});
 ED.addEventListener('scroll',()=>{cancelAnimationFrame(App.raf);App.raf=requestAnimationFrame(hiliteNav)});
 ED.addEventListener('toggle',e=>{if(e.target.matches('details.more')){const s=App.openAuth||=new Set();e.target.open?s.add(e.target.dataset.id):s.delete(e.target.dataset.id)}},true);
 ED.addEventListener('focusin',e=>{if(e.target.dataset.cell)App.cell=e.target.dataset.cell.split(',').map(Number)});
