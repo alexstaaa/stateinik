@@ -6,8 +6,8 @@ on:
   push:
     paths-ignore: ['**.md', 'docs/**']   # правка страницы не запускает проверку на Mac
   workflow_dispatch:
-concurrency:                  # новая отправка отменяет незаконченную проверку прежней
-  group: dmg
+concurrency:                  # новая отправка отменяет прежнюю в той же ветке; метка ветку не прерывает, иначе значок краснеет
+  group: dmg-${{ github.ref }}
   cancel-in-progress: true
 permissions:
   contents: read
