@@ -36,11 +36,10 @@
 <div id="start" class="overlay" hidden>
   <div class="startwrap">
     <div class="card">
-      <div class="row" style="justify-content:space-between"><h3>Проекты</h3><span class="hint">двойной щелчок — открыть</span></div>
+      <div class="row" style="justify-content:space-between"><h3 class="qh">Проекты<button type="button" class="q" id="st-tip" data-tip="Двойной щелчок по строке открывает проект." aria-label="Пояснение">?</button></h3></div>
       <div class="row" style="margin-top:8px;flex-wrap:nowrap"><input id="st-search" placeholder="Поиск по названию, авторам и тексту"><button class="primary" data-act="stOpen">Открыть</button></div>
       <div class="plistwrap"><table class="plist"><thead><tr><th>Название</th><th>Тип</th><th>Изменён</th></tr></thead><tbody id="st-list"></tbody></table></div>
-      <div class="row" style="margin-top:10px"><button data-act="stDup">Дублировать</button><button data-act="stExport">Сохранить в файл…</button><button data-act="stDelete">Удалить</button><span class="grow"></span><button data-act="stBackup">Копия всех проектов…</button><button data-act="stReveal" id="st-reveal" hidden>Папка с проектами</button></div>
-      <div class="hint" id="st-hint"></div>
+      <div class="row" style="margin-top:10px"><button data-act="stDup">Дублировать</button><button data-act="stExport">Сохранить в файл…</button><button data-act="stDelete">Удалить</button><span class="grow"></span><button data-act="stBackup">Копия всех проектов…</button><button type="button" class="q" id="st-hint" aria-label="Пояснение">?</button><button data-act="stReveal" id="st-reveal" hidden>Папка с проектами</button></div>
     </div>
     <div class="card"><h3 style="margin-bottom:10px">Начать</h3>
       <button class="opt" data-act="importDocx"><span>Из файла Word…<small>разложить готовый DOCX по разделам</small></span></button>
@@ -67,4 +66,5 @@
 <input type="file" id="file-proj" accept=".json,.stj" hidden>
 <input type="file" id="file-docx" accept=".docx" hidden>
 <input type="file" id="file-refs" accept=".ris,.bib,.nbib,.txt" hidden>
+<div id="tip" role="tooltip"><span></span></div>
 <div id="toast" role="status"></div>

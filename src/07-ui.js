@@ -31,7 +31,7 @@ async function rename(){const p=P();if(!p)return;const n=await askText('Назв
 function showStart(){const s=$('#start');s.hidden=false;App.stSel=App.stSel&&App.projects[App.stSel]?App.stSel:App.cur;$('#st-close').hidden=!App.cur;
   $('#st-types').innerHTML=TYPES.map(t=>`<button class="opt" data-act="newType" data-type="${esc(t)}"><span>${esc(t)}<small>${esc(SEC_TPL[t].map(x=>x[1]).join(', '))}</small></span></button>`).join('');
   const last=+KV.get('stj.backup')||0,n=Object.keys(App.projects).length,old=n&&!Native&&Date.now()-last>14*864e5;
-  $('#st-hint').classList.toggle('w',!!old);$('#st-hint').textContent=Native?'Каждый проект — отдельный файл на этом Mac.':old?'Проекты лежат в памяти браузера и пропадут, если очистить данные сайтов. Сохраните копию всех проектов в файл.':'Проекты лежат в памяти браузера.'+(last?' Последняя копия: '+fmtDate(last)+'.':'');
+  if(Native)$('#st-tip').dataset.tip='Двойной щелчок по строке открывает проект. Каждый проект хранится отдельным файлом на этом Mac.';$('#st-hint').hidden=!!Native;$('#st-hint').classList.toggle('w',!!old);$('#st-hint').dataset.tip=Native?'':old?'Проекты лежат в памяти браузера и пропадут, если очистить данные сайтов. Сохраните копию всех проектов в файл.':'Проекты лежат в памяти браузера.'+(last?' Последняя копия: '+fmtDate(last)+'.':'');
   renderStartList();$('#st-search').focus()}
 function renderStartList(){const q=$('#st-search').value.trim().toLowerCase();
   const hit=p=>!q||(tabName(p)+' '+p.titleRu+' '+p.authors.map(a=>a.name).join(' ')).toLowerCase().includes(q)||q.length>2&&(p.absRu+p.sections.map(s=>s.html).join(' ')).toLowerCase().includes(q);
@@ -43,6 +43,8 @@ const tb=(cmd,label,title)=>`<button data-cmd="${cmd}" title="${title}" aria-lab
 function rt(key,ph,lang='ru'){const sec=key.startsWith('sec:');return`<div class="rt"><div class="bar"><select data-cmd="block" title="Стиль абзаца" aria-label="Стиль абзаца"><option value="p">Абзац</option><option value="h4">Подзаголовок</option></select>${SEP}${tb('bold','<b>Ж</b>',`Полужирный (${MOD}B)`)}${tb('italic','<i>К</i>',`Курсив (${MOD}I)`)}${tb('underline','<u>Ч</u>',`Подчёркнутый (${MOD}U)`)}${tb('superscript','x²','Верхний индекс')}${tb('subscript','x₂','Нижний индекс')}${SEP}${tb('justifyLeft','⇤','По левому краю')}${tb('justifyCenter','↔','По центру')}${tb('justifyRight','⇥','По правому краю')}${tb('justifyFull','☰','По ширине')}${SEP}${tb('insertUnorderedList','•','Маркированный список')}${tb('insertOrderedList','1.','Нумерованный список')}${SEP}${tb('up','A+','Крупнее')}${tb('down','A−','Мельче')}${tb('removeFormat','⌫','Убрать оформление')}${SEP}${tb('undo','↶',`Отменить (${MOD}Z)`)}${tb('redo','↷','Повторить')}${SEP}${tb('symbol','Ω','Специальный символ')}${tb('formula','√x','Формула')}${tb('link','URL','Ссылка на сайт')}${sec?tb('xref','[1] Ссылка',`Ссылка на источник, рисунок, таблицу или формулу (${MOD+SHIFT}K)`):''}</div><div class="ed" contenteditable="true" spellcheck="true" lang="${lang}" role="textbox" aria-multiline="true" data-ed="${key}" data-ph="${esc(ph||'')}"></div></div>`}
 const fld=(k,label,ph='')=>`<div><label class="f">${label}</label><input data-k="${k}" placeholder="${esc(ph)}"></div>`;
 function sectionCard(s,i,n){return`<section class="card" id="sec-${s.id}"><div class="cardhead"><input data-sec="${s.id}" value="${esc(s.title)}" placeholder="Название раздела" aria-label="Название раздела"><button class="icon" data-act="moveSec" data-id="${s.id}" data-d="-1" title="Поднять раздел" ${i?'':'disabled'}>↑</button><button class="icon" data-act="moveSec" data-id="${s.id}" data-d="1" title="Опустить раздел" ${i<n-1?'':'disabled'}>↓</button><button class="icon" data-act="delSec" data-id="${s.id}" title="Удалить раздел">✕</button></div>${rt('sec:'+s.id,'Текст раздела')}<div class="hint" data-cnt="sec:${s.id}"></div></section>`}
+/* пояснение прячется под значок рядом с заголовком */
+function tipBtn(t){return `<button type="button" class="q" data-tip="${esc(t)}" aria-label="Пояснение">?</button>`}
 function renderEditor(){const p=P();if(!p)return;const types=TYPES.includes(p.type)?TYPES:[p.type,...TYPES];
   $('#editor').innerHTML=`
 <section class="card" id="s-params"><h3>Параметры статьи</h3>
@@ -50,10 +52,8 @@ function renderEditor(){const p=P();if(!p)return;const types=TYPES.includes(p.ty
  <label class="f">Название (рус.) <span class="req">*</span></label><textarea data-k="titleRu" rows="2" spellcheck="true"></textarea>
  <label class="f">Название (англ.)</label><textarea data-k="titleEn" rows="2" lang="en" spellcheck="true"></textarea></section>
 <section class="card" id="s-authors"><h3>Авторы и аффилиации</h3>
- <div class="row2" style="margin-top:10px"><div><h4>Авторы</h4><div id="authors"></div><button data-act="addAuthor">+ Добавить автора</button>
-  <div class="hint">Имена из других ваших проектов подставляются вместе со сведениями.</div></div>
- <div><h4>Аффилиации</h4><div id="affs"></div><button data-act="addAff">+ Добавить аффилиацию</button>
-  <div class="hint">Организация, подразделение (при необходимости), город, страна.</div></div></div>
+ <div class="row2" style="margin-top:10px"><div><h4 class="qh">Авторы${tipBtn('Имена из других ваших проектов подставляются вместе со сведениями.')}</h4><div id="authors"></div><button data-act="addAuthor">+ Добавить автора</button></div>
+ <div><h4 class="qh">Аффилиации${tipBtn('Укажите организацию, при необходимости подразделение, город и страну.')}</h4><div id="affs"></div><button data-act="addAff">+ Добавить аффилиацию</button></div></div>
  <label class="f">Сведения о научных руководителях</label><textarea data-k="supervisors" rows="2" placeholder="ФИО, должность, подразделение, организация; каждый руководитель с новой строки"></textarea></section>
 <section class="card" id="s-abs"><h3>Аннотация</h3>
  <label class="f">Аннотация (рус.) <span class="req">*</span></label>${rt('absRu','Цель, методы, результаты, выводы…')}<div class="hint" data-cnt="absRu"></div>
@@ -63,22 +63,21 @@ function renderEditor(){const p=P();if(!p)return;const types=TYPES.includes(p.ty
  <label class="f">Keywords (англ., через запятую)</label><input data-k="kwEn" lang="en" spellcheck="true"><div class="hint" data-cnt="kwEn"></div></section>
 ${p.sections.map((s,i)=>sectionCard(s,i,p.sections.length)).join('')}
 <div class="card" style="padding:12px 18px"><button data-act="addSec">+ Добавить раздел</button></div>
-<section class="card" id="s-figs"><h3>Рисунки</h3>
+<section class="card" id="s-figs"><h3 class="qh">Рисунки${tipBtn('Рисунок попадает в документ сразу после абзаца с первой ссылкой на него или туда, где вы его поместили.')}</h3>
  <div class="row" style="margin:10px 0"><button data-act="addFig">Добавить рисунок</button><button data-act="replFig">Заменить файл</button><button data-act="delFig">Удалить</button><button data-act="moveFig" data-d="-1" title="Сдвинуть раньше">←</button><button data-act="moveFig" data-d="1" title="Сдвинуть позже">→</button><button data-act="xrefFig">Сослаться в тексте</button><button data-act="hereFig" title="Рисунок встанет ровно там, где стоит курсор">Поместить у курсора</button></div>
- <div id="figlist"></div><div id="figedit"></div>
- <div class="hint">Рисунок попадает в документ сразу после абзаца с первой ссылкой на него или туда, где вы его поместили.</div></section>
-<section class="card" id="s-tables"><h3>Таблицы</h3>
+ <div id="figlist"></div><div id="figedit"></div></section>
+<section class="card" id="s-tables"><h3 class="qh">Таблицы${tipBtn('Таблица попадает в документ сразу после абзаца с первой ссылкой на неё или туда, где вы её поместили.')}</h3>
  <div class="split" style="margin-top:10px"><div><div class="tlist" id="tlist"></div>
   <div class="row" style="margin-top:8px"><button data-act="addTbl">Добавить</button><button data-act="delTbl">Удалить</button><button data-act="moveTbl" data-d="-1" title="Выше">↑</button><button data-act="moveTbl" data-d="1" title="Ниже">↓</button><button data-act="xrefTbl">Сослаться в тексте</button><button data-act="hereTbl">Поместить у курсора</button></div></div>
  <div id="tedit"></div></div></section>
-<section class="card" id="s-extra"><h3>Дополнительные сведения</h3><div class="hint">Заполненные поля попадут в документ после текста статьи.</div>
+<section class="card" id="s-extra"><h3 class="qh">Дополнительные сведения${tipBtn('Заполненные поля попадут в документ после текста статьи.')}</h3>
  ${EXTRA.map(([k,t])=>`<label class="f">${t}</label><textarea data-k="${k}" rows="${k==='contrib'?3:1}" spellcheck="true"></textarea>`).join('')}</section>
 <section class="card" id="s-refs"><h3>Литература</h3>
  <div class="row" style="margin:10px 0"><label class="row">Стиль описаний <select id="refstyle" style="width:auto">${Object.entries(REF_STYLES).map(([k,t])=>`<option value="${k}" ${k===p.fmt.refStyle?'selected':''}>${t}</option>`).join('')}</select></label><button data-act="refOrder" data-by="text">По порядку упоминания</button><button data-act="refOrder" data-by="alpha">По алфавиту</button><button data-act="refCheck">Сверить с Crossref</button></div>
  <div id="reflist"></div>
  <div class="reftabs" style="margin-top:14px"><button data-act="refTab" data-t="search">Поиск статей</button><button data-act="refTab" data-t="quick">Быстрый ввод</button><button data-act="refTab" data-t="step">По полям</button></div>
  <div class="refpane" id="refpane"></div></section>
-<section class="card" id="s-notes"><h3>Заметки</h3><div class="hint">Только для вас: в документ не попадают.</div><textarea data-k="notes" rows="4" style="margin-top:8px"></textarea></section>`;
+<section class="card" id="s-notes"><h3 class="qh">Заметки${tipBtn('Заметки видите только вы, в документ они не попадают.')}</h3><textarea data-k="notes" rows="4" style="margin-top:8px"></textarea></section>`;
   $$('#editor [data-k]').forEach(el=>el.value=p[el.dataset.k]||'');
   $$('#editor .ed').forEach(el=>{el.innerHTML=getHtml(p,el.dataset.ed);padCaret(el)});
   renderPeople();renderAuthors();renderAffs();renderFigs();renderTables();renderRefs();renderRefPane();renumber(true);renderTabs();updateStatus();updateSaveState();$('#editor').scrollTop=0}
@@ -152,9 +151,8 @@ function focusCell(r,c){const el=$(`[data-cell="${r},${c}"]`);if(el){el.focus();
 function renderRefs(){const p=P(),used=new Set(usedRefs(p)),n=p.refs.length;$('#reflist').innerHTML=n?p.refs.map((r,i)=>`<div class="refrow ${used.has('ref:'+r.id)?'':'un'}"><span class="num" title="${used.has('ref:'+r.id)?'':'На источник нет ссылки в тексте'}">${i+1}.</span><div class="grow"><textarea rows="2" data-list="refs" data-i="${i}" data-f="text" aria-label="Источник ${i+1}">${esc(r.text)}</textarea>${p.fmt.refsEn?`<textarea rows="2" data-list="refs" data-i="${i}" data-f="textEn" placeholder="${esc(cyr(r.text)?translit(r.text):r.text)}">${esc(r.textEn)}</textarea>`:''}</div><button class="icon" data-act="citeRef" data-i="${i}" title="Вставить ссылку у курсора">[${i+1}]</button>${r.data?`<button class="icon" data-act="editRef" data-i="${i}" title="Изменить по полям">✎</button>`:''}${ctl('refs',i,n)}</div>`).join(''):'<div class="empty">Список литературы пуст</div>'}
 function renderRefPane(){$$('.reftabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===App.refTab));const p=P(),n=p.refs.length+1,ed=App.editRef&&p.refs.find(r=>r.id===App.editRef);
   if(App.refTab==='search'){renderSearchPane();return}
-  if(App.refTab==='quick'){$('#refpane').innerHTML=`<label class="f" style="margin-top:0">Вставьте готовые ссылки, DOI или PMID, каждый источник с новой строки</label><textarea id="qa" rows="4" placeholder="10.1093/milmed/usx086"></textarea>
-   <div class="row" style="margin-top:8px"><button class="primary" data-act="quickAdd">Добавить</button><button data-act="refImport">Загрузить RIS, BibTeX, NBIB…</button><span class="hint" id="qamsg" style="margin:0"></span></div>
-   <div class="hint" style="margin-top:10px">Описания по DOI берутся из Crossref, по PMID — из PubMed (нужен интернет). Сюда же можно вставить текст в формате RIS или BibTeX из Zotero, Mendeley, eLibrary.</div>`;return}
+  if(App.refTab==='quick'){$('#refpane').innerHTML=`<div class="qh" style="margin-bottom:6px"><label class="f" style="margin:0" for="qa">Вставьте готовые ссылки, DOI или PMID, каждый источник с новой строки</label>${tipBtn('Описания по DOI берутся из Crossref, по PMID из PubMed, для этого нужен интернет. Сюда же можно вставить текст в формате RIS или BibTeX из Zotero, Mendeley, eLibrary.')}</div><textarea id="qa" rows="4" placeholder="10.1093/milmed/usx086"></textarea>
+   <div class="row" style="margin-top:8px"><button class="primary" data-act="quickAdd">Добавить</button><button data-act="refImport">Загрузить RIS, BibTeX, NBIB…</button><span class="hint" id="qamsg" style="margin:0"></span></div>`;return}
   const L={authors:'Авторы (Фамилия И.О., через запятую)',title:'Название',source:'Журнал или сборник; для книги «Город: Издательство»',year:'Год',volume:'Том',issue:'Номер',pages:'Страницы; для книги их число',doi:'DOI',url:'Адрес страницы',accessed:'Дата обращения'};
   const F=(k,wide)=>`<div${wide?' style="grid-column:1/-1"':''}><label class="f" style="margin-top:4px">${L[k]}</label><input data-sf="${k}"></div>`;
   $('#refpane').innerHTML=`<div class="row"><button data-act="fillDoi">Заполнить по DOI или PMID…</button></div><div class="row3"><div style="grid-column:1/-1"><label class="f" style="margin-top:4px">Тип источника</label><select data-sf="kind">${Object.entries(KINDS).map(([k,t])=>`<option value="${k}">${t}</option>`).join('')}</select></div>${F('authors',1)}${F('title',1)}${F('source',1)}${['year','volume','issue','pages','doi','accessed'].map(k=>F(k)).join('')}${F('url',1)}</div>
@@ -362,7 +360,7 @@ const actions={
   stDelete:async()=>{const id=App.stSel,p=App.projects[id];if(!p)return NEED('Выберите проект в списке');if(!await ask(Native?`Удалить проект «${tabName(p)}»? Его файл переместится в Корзину.`:`Удалить проект «${tabName(p)}» вместе с историей версий? Вернуть его будет нельзя.`))return;
     clearTimeout(App.timers[id]);App.dirty.delete(id);try{await Store.del(id)}catch(e){toast('Не удалось удалить: '+e.message,true);return}delete App.projects[id];App.stSel=null;App.open=App.open.filter(x=>x!==id);if(App.cur===id)leaveTo(App.open[0]);persistOpen();renderTabs();showStart()},
   stExport:()=>App.projects[App.stSel]?exportProject(App.projects[App.stSel]):NEED('Выберите проект в списке'),
-  stBackup:async()=>{const L=Object.values(App.projects);if(!L.length)return NEED('Проектов пока нет');if(await saveFile(new Blob([JSON.stringify({format:'statejnik-all',version:2,projects:L})],{type:'application/json'}),'Статейник, все проекты '+new Date().toLocaleDateString('ru-RU')+'.stj.json','копия всех проектов')){KV.set('stj.backup',String(Date.now()));$('#st-hint').classList.remove('w')}},
+  stBackup:async()=>{const L=Object.values(App.projects);if(!L.length)return NEED('Проектов пока нет');if(await saveFile(new Blob([JSON.stringify({format:'statejnik-all',version:2,projects:L})],{type:'application/json'}),'Статейник, все проекты '+new Date().toLocaleDateString('ru-RU')+'.stj.json','копия всех проектов')){KV.set('stj.backup',String(Date.now()));$('#st-hint').classList.remove('w');$('#st-hint').dataset.tip='Проекты лежат в памяти браузера. Копия сохранена '+fmtDate(Date.now())+'.'}},
   stReveal:()=>{if(Native)Native.call('reveal')},stImport:()=>pickFiles('#file-proj',['json','stj'],false,fs=>onProjFile(fs[0])),importDocx:()=>pickFiles('#file-docx',['docx'],false,fs=>onDocx(fs[0]))
 };
 function rerenderList(L){if(L==='refs'){renderRefs();renderRefPane();renderFigs();renderTables()}else{renderAuthors();renderAffs()}}
@@ -381,6 +379,16 @@ $('#fnd').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();
 $('#rpl').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();Find.one()}});
 
 const ED=$('#editor');
+/* значок «?» с пояснением: показывается при наведении, с клавиатуры и по щелчку */
+const Tip={on:null,t:0,
+  show(b){clearTimeout(this.t);if(this.on===b)return;const el=$('#tip');this.on=b;const s=el.firstElementChild,g=document.createRange();s.style.width='';s.textContent=b.dataset.tip;el.style.left=el.style.top='0';g.selectNodeContents(s);s.style.width=Math.ceil(g.getBoundingClientRect().width)+1+'px';el.classList.add('on');
+    const r=b.getBoundingClientRect(),w=el.offsetWidth,h=el.offsetHeight,c=r.left+r.width/2,x=Math.max(10,Math.min(innerWidth-w-10,c-w/2)),up=r.bottom+h+18>innerHeight;
+    el.classList.toggle('up',up);el.style.left=x+'px';el.style.top=(up?r.top-h-10:r.bottom+10)+'px';el.style.setProperty('--ax',Math.max(18,Math.min(w-18,c-x))+'px');b.setAttribute('aria-describedby','tip')},
+  hide(){clearTimeout(this.t);if(this.on){this.on.removeAttribute('aria-describedby');this.on=null;$('#tip').classList.remove('on')}}};
+document.addEventListener('pointerover',e=>{if(e.pointerType==='touch')return;const b=e.target.closest&&e.target.closest('.q');clearTimeout(Tip.t);if(b)Tip.t=setTimeout(()=>Tip.show(b),120);else if(Tip.on)Tip.t=setTimeout(()=>Tip.hide(),120)});
+document.addEventListener('focusin',e=>{if(e.target.matches('.q:focus-visible'))Tip.show(e.target);else Tip.hide()});
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.q');if(b){e.preventDefault();Tip.show(b)}else Tip.hide()},true);
+document.addEventListener('scroll',()=>Tip.hide(),true);
 /* блик на стекле идёт за указателем */
 document.addEventListener('pointermove',e=>{if(e.pointerType==='touch')return;cancelAnimationFrame(App.raf3);App.raf3=requestAnimationFrame(()=>{for(const id of ['#nav','#side']){const el=$(id),r=el.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top,near=x>-160&&y>-160&&x<r.width+160&&y<r.height+160;el.style.setProperty('--lo',near?1:0);if(near){el.style.setProperty('--mx',x+'px');el.style.setProperty('--my',y+el.scrollTop+'px')}}})},{passive:true});
 ED.addEventListener('scroll',()=>{cancelAnimationFrame(App.raf);App.raf=requestAnimationFrame(hiliteNav)});
@@ -452,6 +460,7 @@ onFile('#file-xlsx',onTableFile);onFile('#file-proj',onProjFile);onFile('#file-d
 
 const closeTop=()=>{if(!$('#dlg').hidden){if($('#dlg')._esc)$('#dlg')._esc();return true}if(!$('#modal').hidden){closeModal();return true}if(!$('#preview').hidden){$('#preview').hidden=true;return true}if(!$('#start').hidden){if(App.cur)$('#start').hidden=true;return true}if(!$('#findbar').hidden){Find.close();return true}return false};
 document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'&&Tip.on){Tip.hide();e.preventDefault();return}
   if(e.key==='Escape'){if(closeTop())e.preventDefault();return}
   if(!$('#dlg').hidden||!$('#modal').hidden||!App.settings.shortcuts)return;
   const mod=isMac?e.metaKey&&!e.ctrlKey:e.ctrlKey&&!e.metaKey,c=e.code,S=e.shiftKey,A=e.altKey,go=f=>{e.preventDefault();f()};
