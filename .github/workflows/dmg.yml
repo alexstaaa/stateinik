@@ -1,7 +1,10 @@
 # Собирает Statejnik.dmg на настоящих Mac GitHub и там же проверяет, что приложение
 # ставится и запускается. Результат: вкладка Actions → запуск → Artifacts.
 name: dmg
-on: [push, workflow_dispatch]
+on:
+  push:
+    paths-ignore: ['**.md', 'docs/**']   # правка страницы не запускает проверку на Mac
+  workflow_dispatch:
 concurrency:                  # новая отправка отменяет незаконченную проверку прежней
   group: dmg
   cancel-in-progress: true
