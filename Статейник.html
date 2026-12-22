@@ -173,7 +173,8 @@ table.grid tr.hdr input{font-weight:700;background:var(--soft)}
 @media print{
  html,body{height:auto;background:#fff}
  body>*:not(#preview){display:none!important}
- #preview{position:static;display:block!important;background:none;padding:0}
+ #preview{position:static;display:block!important;background:none;padding:0;opacity:1!important;transition:none!important}
+ #preview>*{transform:none!important;transition:none!important}
  .pv-bar{display:none}.pv-scroll{overflow:visible;padding:0}
  #pv-page{box-shadow:none;width:auto;min-height:0;padding:0!important;margin:0}
  #pv-page img,#pv-page tr,#pv-page .eq{break-inside:avoid}
@@ -193,7 +194,7 @@ html.still *,html.still :before,html.still :after{transition:none!important}
 @media screen{
 /* Стеклянное оформление поверх style.css. Только для экрана: печать и PDF его не видят. */
 html[data-skin]{--r:20px;--rs:12px;--focus:var(--ring);--spec:rgba(255,255,255,.95);--rim:rgba(255,255,255,.55);--drop:0 10px 34px rgba(24,38,72,.16),0 1px 3px rgba(24,38,72,.08);--edge:rgba(20,30,60,.08)}
-html[data-skin][data-theme=dark]{--spec:rgba(255,255,255,.34);--rim:rgba(255,255,255,.12);--drop:0 14px 40px rgba(0,0,0,.45),0 1px 3px rgba(0,0,0,.4);--edge:rgba(255,255,255,.1)}
+html[data-skin][data-theme=dark]{--spec:rgba(255,255,255,.15);--rim:rgba(255,255,255,.055);--drop:0 14px 40px rgba(0,0,0,.45),0 1px 3px rgba(0,0,0,.4);--edge:rgba(255,255,255,.06)}
 html[data-skin] body{background:var(--wall);background-size:cover;overflow:hidden;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI Variable Text","Segoe UI",sans-serif;-webkit-font-smoothing:antialiased;letter-spacing:-.005em}
 
 /* сетка: статья прокручивается под панелями */
@@ -221,7 +222,7 @@ html[data-skin] .tab{padding:0 6px 0 16px;opacity:.86}
 html[data-skin] .tab.active{opacity:1;background:var(--glass2);color:var(--accent)}
 html[data-skin] #tabs{padding:14px 6px;margin:-14px -6px}
 html[data-skin] #brand{font-size:15px;font-weight:700;color:var(--ink);letter-spacing:-.02em}
-html[data-skin] #top>button.primary{background:var(--tint);color:var(--onaccent)}
+html[data-skin] #top>button.primary{background:var(--tint) border-box;color:var(--onaccent);-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:0 4px 14px var(--ring2)}
 html[data-skin] #savemsg{color:var(--muted)}
 
 /* боковая навигация */
@@ -238,7 +239,7 @@ html[data-skin] .badge{background:var(--hover);font-weight:600}
 html[data-skin] button{border-radius:999px;border-color:transparent;background:var(--btn);padding:7px 15px;transition:transform .12s,background .15s,filter .15s}
 html[data-skin] button:hover{background:var(--btnh);border-color:transparent}
 html[data-skin] button:active{transform:scale(.97)}
-html[data-skin] button.primary{background:var(--tint);color:var(--onaccent);box-shadow:inset 0 1px 0 rgba(255,255,255,.45),inset 0 -1px 0 rgba(0,0,0,.08),0 4px 14px var(--ring2)}
+html[data-skin] button.primary{background:var(--tint);color:var(--onaccent);border-color:transparent;background-origin:border-box;box-shadow:0 4px 14px var(--ring2)}
 html[data-skin] button.icon{padding:4px 9px}
 html[data-skin] :is(input,textarea,select){border-radius:var(--rs);border-color:var(--line);background:var(--field)}
 html[data-skin] :is(input,textarea,select,.ed):focus{outline:3px solid var(--focus);outline-offset:0}
@@ -264,7 +265,10 @@ html[data-skin] .reftabs button{border-radius:999px;background:none}
 html[data-skin] .reftabs button.on{background:var(--paper);box-shadow:0 1px 4px var(--edge),0 0 0 .5px var(--edge)}
 
 /* окна */
-html[data-skin] .overlay{background:var(--veil);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+html[data-skin] .overlay{background:var(--veil);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}
+html[data-skin] :is(.modal,.startwrap .card){-webkit-backdrop-filter:none!important;backdrop-filter:none!important;background:var(--panel)!important}
+html[data-skin] :is(#top>button,.tab){-webkit-backdrop-filter:blur(14px) saturate(1.4);backdrop-filter:blur(14px) saturate(1.4)}
+html[data-skin] #top>button.primary{-webkit-backdrop-filter:none;backdrop-filter:none}
 html[data-skin] .modal{border-radius:28px;padding:24px 26px}
 html[data-skin] .startwrap .card{border-radius:28px;background:var(--glass2)}
 html[data-skin] .opt{border-radius:16px}
@@ -346,10 +350,10 @@ html[data-skin] .rt:focus-within .bar{background:var(--glass2)}
 /* блик за указателем */
 html[data-skin] :is(#nav,#side){position:relative;background-image:radial-gradient(calc(var(--lo,0)*230px + 1px) circle at var(--mx,50%) var(--my,0px),var(--glow),transparent),linear-gradient(160deg,var(--gloss),transparent 22%,transparent 78%,var(--gloss2))}
 /* отметка раздела переезжает, а не перескакивает */
-html[data-skin] #nav:before{content:"";position:absolute;left:10px;right:10px;top:0;height:var(--ph,0px);transform:translateY(var(--py,0));border-radius:var(--rs);background:var(--sel);box-shadow:inset 0 1px 0 var(--spec),0 2px 8px var(--edge);transition:transform .38s cubic-bezier(.3,1.35,.5,1),height .25s}
+html[data-skin] #nav:before{content:"";position:absolute;left:10px;right:10px;top:0;height:var(--ph,0px);transform:translateY(var(--py,0));border-radius:var(--rs);background:var(--sel);box-shadow:inset 0 1px 0 var(--spec),0 2px 8px var(--edge);transition:transform .32s cubic-bezier(.22,1,.36,1),height .25s}
 html[data-skin] #nav a{position:relative}
 html[data-skin] #nav a.active{background:none;box-shadow:none}
-html[data-skin] #nav a:not(.sub):before{background:var(--accent);opacity:1;transition:transform .3s cubic-bezier(.3,1.7,.5,1)}
+html[data-skin] #nav a:not(.sub):before{background:var(--accent);opacity:1;transition:transform .22s cubic-bezier(.22,1,.36,1)}
 html[data-skin] #nav a:hover:before{transform:scale(1.16)}
 /* точка у раздела: закрашена, когда в нём есть текст */
 html[data-skin] #nav a.sub:before{content:"";flex:none;width:8px;height:8px;border-radius:50%;border:1.6px solid var(--muted);margin-left:-19px;margin-right:1px;transition:background .3s,border-color .3s,transform .3s}
@@ -365,13 +369,31 @@ html[data-skin] #ready span{align-self:start;font-size:12px;color:var(--muted)}
 /* отклик */
 html[data-skin] #editor>.card{transition:box-shadow .3s;box-shadow:0 2px 10px var(--edge)}
 html[data-skin] #editor>.card:focus-within{box-shadow:var(--drop)}
-html[data-skin] :is(button,.tab,.opt,.thumb){transition:transform .28s cubic-bezier(.3,1.6,.5,1),background .15s,box-shadow .2s,filter .15s}
-html[data-skin] :is(#top>button,.tab,button.primary,.opt):hover{transform:translateY(-1px)}
-html[data-skin] button:active{transform:scale(.95)}
-html[data-skin] .overlay:not([hidden])>:is(.modal,.startwrap){animation:pop .34s cubic-bezier(.25,1.25,.45,1)}
+html[data-skin] :is(button,.tab,.opt,.thumb){transition:transform .2s cubic-bezier(.22,1,.36,1),background .15s,box-shadow .2s,filter .15s}
+html[data-skin] button:active{transform:scale(.97)}
+/* окна выходят со стороны нажатой кнопки и уходят туда же; закрываются быстрее, чем открываются */
+@supports not (transition-behavior:allow-discrete){html[data-skin] .overlay:not([hidden])>:is(.modal,.startwrap){animation:pop .34s cubic-bezier(.25,1.25,.45,1)}}
 @keyframes pop{from{opacity:0;transform:scale(.95) translateY(12px)}}
+@supports (transition-behavior:allow-discrete){
+html[data-skin] .overlay{transition:opacity .26s ease-out,display .26s allow-discrete}
+html[data-skin] .overlay>*{transition:transform .36s cubic-bezier(.22,1,.36,1);will-change:transform}
+html[data-skin] #findbar{transform-origin:100% 0;transition:opacity .2s ease-out,transform .28s cubic-bezier(.22,1,.36,1),display .2s allow-discrete}
+html[data-skin] :is(.overlay,#findbar)[hidden]{opacity:0;pointer-events:none;transition-duration:.2s;transition-timing-function:ease-in}
+html[data-skin] .overlay[hidden]>*{transition:transform .2s ease-in}
+html[data-skin] .overlay[hidden]>:is(.modal,.startwrap){transform:translate(var(--dx,0px),var(--dy,16px)) scale(.965)}
+html[data-skin] #preview[hidden]>.pv-bar{transform:translateY(-100%)}
+html[data-skin] #preview[hidden]>.pv-scroll{transform:translateY(28px)}
+html[data-skin] #findbar[hidden]{transform:translateY(-10px) scale(.94)}
+@starting-style{
+html[data-skin] :is(.overlay,#findbar):not([hidden]){opacity:0}
+html[data-skin] .overlay:not([hidden])>:is(.modal,.startwrap){transform:translate(var(--dx,0px),var(--dy,16px)) scale(.965)}
+html[data-skin] #preview:not([hidden])>.pv-bar{transform:translateY(-100%)}
+html[data-skin] #preview:not([hidden])>.pv-scroll{transform:translateY(28px)}
+html[data-skin] #findbar:not([hidden]){transform:translateY(-10px) scale(.94)}
+}
+}
 html[data-skin] #savemsg:not(:empty):before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--ok);margin-right:7px;vertical-align:1px}
-html[data-skin] #toast{border-radius:999px;padding:11px 20px;transition:opacity .2s,transform .35s cubic-bezier(.3,1.5,.5,1);transform:translate(-50%,14px)}
+html[data-skin] #toast{border-radius:999px;padding:11px 20px;transition:opacity .2s,transform .3s cubic-bezier(.22,1,.36,1);transform:translate(-50%,14px)}
 html[data-skin] #toast.on{transform:translate(-50%,0)}
 @media(prefers-reduced-motion:reduce){html[data-skin] .overlay>*{animation:none!important}html[data-skin] body:before,html[data-skin] body:after{transform:none}}
 /* пояснения под значком «?» */
@@ -383,7 +405,7 @@ html[data-skin][data-theme=dark] button.q:is(:hover,:focus-visible,[aria-describ
 html[data-skin] button.q[hidden]{display:none}
 html[data-skin] button.q.w{position:relative}
 html[data-skin] button.q.w:after{content:"";position:absolute;right:-2px;top:-2px;width:7px;height:7px;border-radius:50%;background:var(--warn);box-shadow:0 0 0 2px var(--solid)}
-html[data-skin] #tip{position:fixed;z-index:95;left:0;top:0;width:max-content;max-width:300px;padding:10px 14px;border-radius:14px;background:var(--solid);color:var(--ink);font-size:13px;line-height:1.45;text-align:left;box-shadow:0 0 0 1px var(--line),var(--drop);opacity:0;visibility:hidden;pointer-events:none;transform:translateY(-4px);transition:opacity .16s,transform .22s cubic-bezier(.25,1.25,.45,1),visibility 0s .16s}
+html[data-skin] #tip{position:fixed;z-index:95;left:0;top:0;width:max-content;max-width:300px;padding:10px 14px;border-radius:14px;background:var(--solid);color:var(--ink);font-size:13px;line-height:1.45;text-align:left;box-shadow:0 0 0 1px var(--line),var(--drop);opacity:0;visibility:hidden;pointer-events:none;transform:translateY(-4px);transition:opacity .16s,transform .2s cubic-bezier(.22,1,.36,1),visibility 0s .16s}
 html[data-skin] #tip.up{transform:translateY(4px)}
 html[data-skin] #tip.on{opacity:1;visibility:visible;transform:none;transition-delay:0s}
 html[data-skin] #tip:before{content:"";position:absolute;left:var(--ax,50%);top:-5px;width:10px;height:10px;margin-left:-5px;background:var(--solid);border-radius:3px 0 0 0;box-shadow:-1px -1px 0 var(--line);transform:rotate(45deg)}
@@ -528,6 +550,32 @@ async function pickFiles(inputSel,types,multiple,handler){
   if(!Array.isArray(list)||!list.length)return;
   handler(list.map(f=>new File([b64bytes(f.b64)],f.name,{type:MIME[(f.name.split('.').pop()||'').toLowerCase()]||''})))}
 
+/* ===== движение ===== */
+/* Окна открываются и закрываются средствами CSS (glass.css). Здесь — откуда окно «выходит» и движение строк в списках. */
+const Fx={x:0,y:0,t:-1e9,
+  off:()=>document.hidden||!Element.prototype.animate||matchMedia('(prefers-reduced-motion: reduce)').matches,
+  run(box,id,el,kf,ms,ease='cubic-bezier(.22,1,.36,1)',from=0){const o={kf,ms,ease,t:performance.now()-from};(box._run||=new Map()).set(id,o);el.animate(kf,{duration:ms,easing:ease}).currentTime=from},
+  /* перерисовать список: новые строки проявляются, удалённые гаснут, остальные съезжаются на свои места */
+  list(box,keys,draw){const prev=box._ids,old=new Map(),off=Fx.off(),run=box._run||new Map(),now=performance.now();
+    if(prev&&!off)[...box.children].forEach((c,i)=>{if(prev[i]!=null)old.set(prev[i],{c,r:c.getBoundingClientRect()})});
+    draw();const ids=box._ids=keys();box._run=new Map();if(!prev||off)return;
+    [...box.children].forEach((c,i)=>{const id=ids[i],o=old.get(id),a=run.get(id);if(id==null)return;old.delete(id);
+      if(a&&now-a.t<a.ms){Fx.run(box,id,c,a.kf,a.ms,a.ease,now-a.t);return}
+      if(!o){Fx.run(box,id,c,[{opacity:0,transform:'scale(.96)'},{opacity:1,transform:'none'}],300);return}
+      const r=c.getBoundingClientRect(),dx=o.r.left-r.left,dy=o.r.top-r.top;
+      if((Math.abs(dx)>1||Math.abs(dy)>1)&&Math.abs(dy)<innerHeight*1.5)Fx.run(box,id,c,[{transform:`translate(${dx}px,${dy}px)`},{transform:'none'}],340)});
+    if(old.size>8)return;
+    old.forEach(({c,r})=>{if(!r.width||r.bottom<0||r.top>innerHeight)return;
+      Object.assign(c.style,{position:'fixed',left:r.left+'px',top:r.top+'px',width:r.width+'px',height:r.height+'px',margin:0,boxSizing:'border-box',pointerEvents:'none',zIndex:5});
+      c.removeAttribute('id');c.setAttribute('aria-hidden','true');document.body.appendChild(c);
+      const a=c.animate([{opacity:1,transform:'none'},{opacity:0,transform:'scale(.96)'}],{duration:180,easing:'ease-in',fill:'forwards'});a.onfinish=a.oncancel=()=>c.remove();setTimeout(()=>c.remove(),600)})},
+  show(el,y=0){if(el&&!Fx.off())el.animate([{opacity:0,transform:y?`translateY(${y}px)`:'none'},{opacity:1,transform:'none'}],{duration:240,easing:'cubic-bezier(.2,.8,.3,1)'})}};
+document.addEventListener('pointerdown',e=>{Fx.x=e.clientX;Fx.y=e.clientY;Fx.t=performance.now()},true);
+new MutationObserver(L=>L.forEach(({target:e})=>{if(!e.matches('.overlay,#findbar'))return;
+  if(e.hidden){if(e.contains(document.activeElement))document.activeElement.blur();return}
+  const near=performance.now()-Fx.t<700;e.style.setProperty('--dx',near?((Fx.x-innerWidth/2)*.07).toFixed()+'px':'0px');e.style.setProperty('--dy',near?((Fx.y-innerHeight/2)*.07).toFixed()+'px':'16px')
+})).observe(document.body,{subtree:true,attributes:true,attributeFilter:['hidden']});
+
 /* ===== окна ===== */
 function dialog({title,msg,input,def,buttons}){return new Promise(res=>{
   const d=$('#dlg');if(d._esc)d._esc();
@@ -543,11 +591,11 @@ const ask=(msg,ok='Удалить')=>dialog({title:'Подтверждение',
 const askText=(title,def,msg)=>dialog({title,msg,input:true,def,buttons:[['Отмена',null],['Готово','__input','primary']]});
 /* общее окно для форм и списков; buttons: [подпись, функция|null, класс]; функция вернула false — окно не закрывается */
 function openModal(title,html,buttons=[['Готово',null,'primary']],wide){
-  const m=$('#modal');$('#md-t').textContent=title;$('#md-b').innerHTML=html;m.firstElementChild.classList.toggle('wide',!!wide);
+  const m=$('#modal');clearTimeout(m._t);$('#md-t').textContent=title;$('#md-b').innerHTML=html;m.firstElementChild.classList.toggle('wide',!!wide);
   const f=$('#md-f');f.innerHTML='';
   buttons.forEach(([label,fn,cls])=>{const b=document.createElement('button');b.textContent=label;if(cls)b.className=cls;b.onclick=async()=>{if(fn&&await fn()===false)return;closeModal()};f.appendChild(b)});
   m.hidden=false;const first=$('#md-b input:not([type=checkbox]):not([type=radio]),#md-b textarea');if(first)setTimeout(()=>first.focus(),0)}
-function closeModal(){$('#modal').hidden=true;$('#md-b').innerHTML=''}
+function closeModal(){const m=$('#modal');m.hidden=true;$('#md-b').onclick=null;clearTimeout(m._t);m._t=setTimeout(()=>{if(m.hidden)$('#md-b').innerHTML=''},320)} // содержимое убирается, когда окно уже погасло
 
 /* ===== настройки: в приложении — файл meta.json, в браузере — localStorage ===== */
 const KV={data:{},
@@ -1463,10 +1511,11 @@ function updateSaveState(){if(Native&&App.told!==App.dirty.size){App.told=App.di
   $('#savemsg').textContent=!App.cur?'':App.dirty.has(App.cur)?(App.settings.autosave?'сохраняется…':'не сохранено'):'всё сохранено'}
 
 /* ===== проекты и вкладки ===== */
-function renderTabs(){$('#tabs').innerHTML=App.open.map(id=>{const p=App.projects[id];return`<div class="tab ${id===App.cur?'active':''}" data-act="tab" data-id="${id}" title="Двойной щелчок или F2 — переименовать"><span>${esc(tabName(p))}</span>${App.dirty.has(id)?'<i class="dot">•</i>':''}<button class="x" data-act="closeTab" data-id="${id}" title="Закрыть" aria-label="Закрыть">✕</button></div>`}).join('');
+function renderTabs(){Fx.list($('#tabs'),()=>[...App.open],drawTabs)}
+function drawTabs(){$('#tabs').innerHTML=App.open.map(id=>{const p=App.projects[id];return`<div class="tab ${id===App.cur?'active':''}" data-act="tab" data-id="${id}" title="Двойной щелчок или F2 — переименовать"><span>${esc(tabName(p))}</span>${App.dirty.has(id)?'<i class="dot">•</i>':''}<button class="x" data-act="closeTab" data-id="${id}" title="Закрыть" aria-label="Закрыть">✕</button></div>`}).join('');
   const a=$('#tabs .active'),t=$('#tabs');if(a&&App.tabShown!==App.cur){App.tabShown=App.cur;const A=a.getBoundingClientRect(),B=t.getBoundingClientRect();if(A.left<B.left||A.right>B.right)t.scrollLeft+=A.left-B.left-20}}
-function switchTo(id){const p=App.projects[id];if(!p)return;if(App.cur&&App.cur!==id)App.scroll={...App.scroll,[App.cur]:$('#editor').scrollTop};
-  if(!App.open.includes(id))App.open.push(id);App.cur=id;App.selFig=p.figs[0]?p.figs[0].id:null;App.selTbl=p.tables[0]?p.tables[0].id:null;App.lastRange=null;App.cell=null;App.editRef=null;persistOpen();renderEditor();$('#start').hidden=true;$('#editor').scrollTop=(App.scroll||{})[id]||0;
+function switchTo(id){const p=App.projects[id];if(!p)return;const other=App.shown!==id;App.shown=id;if(App.cur&&App.cur!==id)App.scroll={...App.scroll,[App.cur]:$('#editor').scrollTop};
+  if(!App.open.includes(id))App.open.push(id);App.cur=id;App.selFig=p.figs[0]?p.figs[0].id:null;App.selTbl=p.tables[0]?p.tables[0].id:null;App.lastRange=null;App.cell=null;App.editRef=null;persistOpen();renderEditor();$('#start').hidden=true;$('#editor').scrollTop=(App.scroll||{})[id]||0;if(other)Fx.show($('#editor'),10);
   if(!App.snapAt[id]){App.snapAt[id]=Date.now();Store.snaps(id).then(s=>{if(!s.length||s[0].ts<p.modified)return Store.snapPut(p)}).catch(e=>logError(e))}}
 async function addProject(p,msg){App.projects[p.id]=p;switchTo(p.id);App.dirty.add(p.id);await save(p.id,true);if(msg)toast(msg)}
 const createProject=type=>addProject(newProject(type),'Создан новый проект');
@@ -1530,7 +1579,8 @@ ${p.sections.map((s,i)=>sectionCard(s,i,p.sections.length)).join('')}
   $$('#editor .ed').forEach(el=>{el.innerHTML=getHtml(p,el.dataset.ed);padCaret(el)});
   renderPeople();renderAuthors();renderAffs();renderFigs();renderTables();renderRefs();renderRefPane();renumber(true);renderTabs();updateStatus();updateSaveState();$('#editor').scrollTop=0}
 /* перерисовать редактор, не теряя места */
-function refresh(){const y=$('#editor').scrollTop;App.lastRange=null;renderEditor();$('#editor').scrollTop=y}
+function refresh(after){const E=$('#editor'),keys=()=>[...E.children].map(c=>c.id||'add');E._ids=keys();
+  Fx.list(E,keys,()=>{const y=E.scrollTop;App.lastRange=null;renderEditor();E.scrollTop=y;if(after)after()})}
 
 const navItems=p=>[['s-params','Параметры','params'],['s-authors','Авторы'],['s-abs','Аннотация'],['s-kw','Ключевые слова'],...p.sections.map(s=>['sec-'+s.id,clean(s.title)||'Без названия','',1]),['s-figs','Рисунки','figs'],['s-tables','Таблицы','tables'],['s-extra','Дополнительно'],['s-refs','Литература','refs'],['s-notes','Заметки']];
 function renderNav(){const p=P();if(!p){$('#nav').innerHTML='';return}const miss=!clean(p.titleRu);
@@ -1555,12 +1605,14 @@ function updateStatus(){const p=P();if(!p){$('#checks').innerHTML='';$('#stats')
 function renderPeople(){const m=new Map();Object.values(App.projects).forEach(p=>p.authors.forEach(a=>{const n=clean(a.name);if(n&&!m.has(n))m.set(n,1)}));$('#people').innerHTML=[...m.keys()].map(n=>`<option value="${esc(n)}">`).join('')}
 const inp=(L,i,f,v,ph,x='')=>`<input data-list="${L}" data-i="${i}" data-f="${f}" placeholder="${ph}" title="${ph}" value="${esc(v)}" ${x}>`;
 const ctl=(L,i,n)=>`<button class="icon" data-act="moveItem" data-list="${L}" data-i="${i}" data-d="-1" title="Выше" ${i?'':'disabled'}>↑</button><button class="icon" data-act="moveItem" data-list="${L}" data-i="${i}" data-d="1" title="Ниже" ${i<n-1?'':'disabled'}>↓</button><button class="icon" data-act="delItem" data-list="${L}" data-i="${i}" title="Удалить">✕</button>`;
-function renderAuthors(){const p=P(),A=p.authors,open=App.openAuth||=new Set();
+function renderAuthors(){Fx.list($('#authors'),()=>P().authors.map(a=>a.id),drawAuthors)}
+function drawAuthors(){const p=P(),A=p.authors,open=App.openAuth||=new Set();
   $('#authors').innerHTML=A.map((a,i)=>`<div class="li"><div class="lirow"><span class="num">${i+1}.</span>${inp('authors',i,'name',a.name,'Фамилия И.О.','list="people"')}${inp('authors',i,'aff',a.aff,'№ афф.','class="narrow"')}</div>
   <div class="lirow">${inp('authors',i,'details',a.details,'степень, звание, должность, организация, город')}</div>
   <details class="more" data-id="${a.id}" ${open.has(a.id)?'open':''}><summary>Имя на английском, почта, ORCID, SPIN</summary><div class="lirow">${inp('authors',i,'nameEn',a.nameEn,'Ivanov I.I.')}${inp('authors',i,'email',a.email,'e-mail',a.email.trim()&&!emailOk(a.email.trim())?'class="inv"':'')}</div><div class="lirow">${inp('authors',i,'orcid',a.orcid,'ORCID 0000-0000-0000-0000',a.orcid.trim()&&!orcidOk(a.orcid.trim())?'class="inv"':'')}${inp('authors',i,'spin',a.spin,'SPIN 0000-0000')}</div><label class="row"><input type="checkbox" data-act="corr" data-i="${i}" ${a.corr?'checked':''}> Автор для переписки</label></details>
   <div class="lirow" style="justify-content:flex-end;margin-top:4px">${ctl('authors',i,A.length)}</div></div>`).join('')||'<div class="empty">Авторов пока нет</div>'}
-function renderAffs(){const A=P().affs;$('#affs').innerHTML=A.map((a,i)=>`<div class="li"><div class="lirow"><span class="num">${i+1}</span>${inp('affs',i,'text',a.text,'Организация, город, страна')}</div><div class="lirow">${inp('affs',i,'textEn',a.textEn,'То же на английском')}${ctl('affs',i,A.length)}</div></div>`).join('')||'<div class="empty">Аффилиаций пока нет</div>'}
+function renderAffs(){Fx.list($('#affs'),()=>P().affs.map(a=>a.id),drawAffs)}
+function drawAffs(){const A=P().affs;$('#affs').innerHTML=A.map((a,i)=>`<div class="li"><div class="lirow"><span class="num">${i+1}</span>${inp('affs',i,'text',a.text,'Организация, город, страна')}</div><div class="lirow">${inp('affs',i,'textEn',a.textEn,'То же на английском')}${ctl('affs',i,A.length)}</div></div>`).join('')||'<div class="empty">Аффилиаций пока нет</div>'}
 
 /* --- рисунки --- */
 const curFig=()=>P().figs.find(f=>f.id===App.selFig);
@@ -1596,7 +1648,8 @@ function setTableRows(rows){const t=curTbl();if(!t)return;rows=normRows(rows);if
 function focusCell(r,c){const el=$(`[data-cell="${r},${c}"]`);if(el){el.focus();el.select()}}
 
 /* --- литература --- */
-function renderRefs(){const p=P(),used=new Set(usedRefs(p)),n=p.refs.length;$('#reflist').innerHTML=n?p.refs.map((r,i)=>`<div class="refrow ${used.has('ref:'+r.id)?'':'un'}"><span class="num" title="${used.has('ref:'+r.id)?'':'На источник нет ссылки в тексте'}">${i+1}.</span><div class="grow"><textarea rows="2" data-list="refs" data-i="${i}" data-f="text" aria-label="Источник ${i+1}">${esc(r.text)}</textarea>${p.fmt.refsEn?`<textarea rows="2" data-list="refs" data-i="${i}" data-f="textEn" placeholder="${esc(cyr(r.text)?translit(r.text):r.text)}">${esc(r.textEn)}</textarea>`:''}</div><button class="icon" data-act="citeRef" data-i="${i}" title="Вставить ссылку у курсора">[${i+1}]</button>${r.data?`<button class="icon" data-act="editRef" data-i="${i}" title="Изменить по полям">✎</button>`:''}${ctl('refs',i,n)}</div>`).join(''):'<div class="empty">Список литературы пуст</div>'}
+function renderRefs(){Fx.list($('#reflist'),()=>P().refs.map(r=>r.id),drawRefs)}
+function drawRefs(){const p=P(),used=new Set(usedRefs(p)),n=p.refs.length;$('#reflist').innerHTML=n?p.refs.map((r,i)=>`<div class="refrow ${used.has('ref:'+r.id)?'':'un'}"><span class="num" title="${used.has('ref:'+r.id)?'':'На источник нет ссылки в тексте'}">${i+1}.</span><div class="grow"><textarea rows="2" data-list="refs" data-i="${i}" data-f="text" aria-label="Источник ${i+1}">${esc(r.text)}</textarea>${p.fmt.refsEn?`<textarea rows="2" data-list="refs" data-i="${i}" data-f="textEn" placeholder="${esc(cyr(r.text)?translit(r.text):r.text)}">${esc(r.textEn)}</textarea>`:''}</div><button class="icon" data-act="citeRef" data-i="${i}" title="Вставить ссылку у курсора">[${i+1}]</button>${r.data?`<button class="icon" data-act="editRef" data-i="${i}" title="Изменить по полям">✎</button>`:''}${ctl('refs',i,n)}</div>`).join(''):'<div class="empty">Список литературы пуст</div>'}
 function renderRefPane(){$$('.reftabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===App.refTab));const p=P(),n=p.refs.length+1,ed=App.editRef&&p.refs.find(r=>r.id===App.editRef);
   if(App.refTab==='search'){renderSearchPane();return}
   if(App.refTab==='quick'){$('#refpane').innerHTML=`<div class="qh" style="margin-bottom:6px"><label class="f" style="margin:0" for="qa">Вставьте готовые ссылки, DOI или PMID, каждый источник с новой строки</label>${tipBtn('Описания по DOI берутся из Crossref, по PMID из PubMed, для этого нужен интернет. Сюда же можно вставить текст в формате RIS или BibTeX из Zotero, Mendeley, eLibrary.')}</div><textarea id="qa" rows="4" placeholder="10.1093/milmed/usx086"></textarea>
@@ -1772,9 +1825,9 @@ const actions={
     if(L==='affs')p.authors.forEach(a=>a.aff=affNums(a).map(Number).filter(n=>n!==i+1).map(n=>n>i+1?n-1:n).join(', '));rerenderList(L);renumber();markDirty()},
   moveItem:e=>{const p=P(),L=e.dataset.list,i=+e.dataset.i,d=+e.dataset.d;if(L==='refs'){const a=[...p.refs];if(!moveIn(a,i,d))return;reorderRefs(p,a)}else if(!moveIn(p[L],i,d))return;
     if(L==='affs')p.authors.forEach(a=>a.aff=affNums(a).map(n=>+n===i+1?i+d+1:+n===i+d+1?i+1:+n).sort((x,y)=>x-y).join(', '));rerenderList(L);renumber();markDirty()},
-  addSec:async()=>{const p=P(),t=await askText('Новый раздел','');if(!t||!t.trim())return;const s={id:uid(),title:t.trim(),html:''};const k=p.sections.findIndex(x=>/^(заключение|выводы?)$/i.test(clean(x.title)));p.sections.splice(k<0?p.sections.length:k,0,s);refresh();markDirty();goTo('sec-'+s.id)},
+  addSec:async()=>{const p=P(),t=await askText('Новый раздел','');if(!t||!t.trim())return;const s={id:uid(),title:t.trim(),html:''};const k=p.sections.findIndex(x=>/^(заключение|выводы?)$/i.test(clean(x.title)));p.sections.splice(k<0?p.sections.length:k,0,s);refresh(()=>goTo('sec-'+s.id));markDirty()},
   delSec:async e=>{const p=P(),i=p.sections.findIndex(s=>s.id===e.dataset.id);if(i<0)return;if(htmlText(p.sections[i].html)){if(!await ask(`Удалить раздел «${p.sections[i].title}» вместе с текстом?`))return;await snap(p)}p.sections.splice(i,1);refresh();renumber();markDirty()},
-  moveSec:e=>{const p=P(),i=p.sections.findIndex(s=>s.id===e.dataset.id);if(moveIn(p.sections,i,+e.dataset.d)){refresh();renumber();markDirty();goTo('sec-'+e.dataset.id)}},
+  moveSec:e=>{const p=P(),i=p.sections.findIndex(s=>s.id===e.dataset.id);if(moveIn(p.sections,i,+e.dataset.d)){refresh(()=>goTo('sec-'+e.dataset.id));renumber();markDirty()}},
   addFig:()=>pickFiles('#file-img',['png','jpg','jpeg','gif','webp','bmp','tif','tiff','heic','svg'],true,addFigFiles),
   replFig:()=>{if(!curFig())return NEED('Выберите рисунок');App.replFig=true;pickFiles('#file-img',['png','jpg','jpeg','gif','webp','bmp','tif','tiff','heic','svg'],false,f=>{App.replFig=false;replaceFig(f[0])})},
   selFig:e=>{App.selFig=e.dataset.id;renderFigs()},
@@ -1797,7 +1850,7 @@ const actions={
   tblXlsx:()=>pickFiles('#file-xlsx',['xlsx','csv','tsv','txt'],false,fs=>onTableFile(fs[0])),
   tblPaste:async()=>{let s='';try{s=await navigator.clipboard.readText()}catch(e){}if(s&&s.trim()){const t=curTbl();if(t.rows.flat().some(x=>x)&&!await ask('Заменить содержимое таблицы данными из буфера?','Заменить'))return;setTableRows(parseDelimited(s));return}
     openModal('Вставка таблицы','<div class="hint">Скопируйте ячейки в Excel, Numbers или Word и вставьте сюда.</div><textarea id="pastearea" rows="8" style="margin-top:10px"></textarea>',[['Отмена',null],['Вставить',()=>{const s=$('#pastearea').value;if(s.trim())setTableRows(parseDelimited(s))},'primary']])},
-  refTab:e=>{App.refTab=e.dataset.t;renderRefPane()},srGo:()=>{Srch.q=$('#srq').value;runSearch()},srMore:()=>runSearch(true),srAdd:e=>addFound(+e.dataset.i,e),srWeb:e=>{Srch.q=$('#srq').value;searchWeb(e.dataset.w)},findArticles:()=>{if(!P())return;App.refTab='search';renderRefPane();goTo('s-refs');setTimeout(()=>{const q=$('#srq');if(q){q.scrollIntoView({block:'center'});q.focus()}},60)},
+  refTab:e=>{App.refTab=e.dataset.t;renderRefPane();Fx.show($('#refpane'))},srGo:()=>{Srch.q=$('#srq').value;runSearch()},srMore:()=>runSearch(true),srAdd:e=>addFound(+e.dataset.i,e),srWeb:e=>{Srch.q=$('#srq').value;searchWeb(e.dataset.w)},findArticles:()=>{if(!P())return;App.refTab='search';renderRefPane();goTo('s-refs');setTimeout(()=>{const q=$('#srq');if(q){q.scrollIntoView({block:'center'});q.focus()}},60)},
   quickAdd:()=>addRefs($('#qa').value),refImport:()=>pickFiles('#file-refs',['ris','bib','nbib','txt'],false,async f=>addRefs(await fileText(f[0]))),refOrder:e=>runOrder(e.dataset.by),refCheck,
   stepAdd:()=>{const p=P(),f=stepFields();if(!clean(f.title)){toast('Укажите хотя бы название источника',true);return}const nw=mkRef(f,p),ed=App.editRef&&p.refs.find(r=>r.id===App.editRef);if(ed)Object.assign(ed,nw,{id:ed.id,textEn:ed.textEn});else p.refs.push(nw);App.editRef=null;renderRefs();renderRefPane();markDirty();toast(ed?'Источник изменён':'Источник добавлен')},
   stepClear:()=>{App.editRef=null;renderRefPane()},editRef:e=>{App.editRef=P().refs[+e.dataset.i].id;App.refTab='step';renderRefPane();$('#refpane').scrollIntoView({block:'center'})},

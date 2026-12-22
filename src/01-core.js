@@ -50,6 +50,32 @@ async function pickFiles(inputSel,types,multiple,handler){
   if(!Array.isArray(list)||!list.length)return;
   handler(list.map(f=>new File([b64bytes(f.b64)],f.name,{type:MIME[(f.name.split('.').pop()||'').toLowerCase()]||''})))}
 
+/* ===== движение ===== */
+/* Окна открываются и закрываются средствами CSS (glass.css). Здесь — откуда окно «выходит» и движение строк в списках. */
+const Fx={x:0,y:0,t:-1e9,
+  off:()=>document.hidden||!Element.prototype.animate||matchMedia('(prefers-reduced-motion: reduce)').matches,
+  run(box,id,el,kf,ms,ease='cubic-bezier(.22,1,.36,1)',from=0){const o={kf,ms,ease,t:performance.now()-from};(box._run||=new Map()).set(id,o);el.animate(kf,{duration:ms,easing:ease}).currentTime=from},
+  /* перерисовать список: новые строки проявляются, удалённые гаснут, остальные съезжаются на свои места */
+  list(box,keys,draw){const prev=box._ids,old=new Map(),off=Fx.off(),run=box._run||new Map(),now=performance.now();
+    if(prev&&!off)[...box.children].forEach((c,i)=>{if(prev[i]!=null)old.set(prev[i],{c,r:c.getBoundingClientRect()})});
+    draw();const ids=box._ids=keys();box._run=new Map();if(!prev||off)return;
+    [...box.children].forEach((c,i)=>{const id=ids[i],o=old.get(id),a=run.get(id);if(id==null)return;old.delete(id);
+      if(a&&now-a.t<a.ms){Fx.run(box,id,c,a.kf,a.ms,a.ease,now-a.t);return}
+      if(!o){Fx.run(box,id,c,[{opacity:0,transform:'scale(.96)'},{opacity:1,transform:'none'}],300);return}
+      const r=c.getBoundingClientRect(),dx=o.r.left-r.left,dy=o.r.top-r.top;
+      if((Math.abs(dx)>1||Math.abs(dy)>1)&&Math.abs(dy)<innerHeight*1.5)Fx.run(box,id,c,[{transform:`translate(${dx}px,${dy}px)`},{transform:'none'}],340)});
+    if(old.size>8)return;
+    old.forEach(({c,r})=>{if(!r.width||r.bottom<0||r.top>innerHeight)return;
+      Object.assign(c.style,{position:'fixed',left:r.left+'px',top:r.top+'px',width:r.width+'px',height:r.height+'px',margin:0,boxSizing:'border-box',pointerEvents:'none',zIndex:5});
+      c.removeAttribute('id');c.setAttribute('aria-hidden','true');document.body.appendChild(c);
+      const a=c.animate([{opacity:1,transform:'none'},{opacity:0,transform:'scale(.96)'}],{duration:180,easing:'ease-in',fill:'forwards'});a.onfinish=a.oncancel=()=>c.remove();setTimeout(()=>c.remove(),600)})},
+  show(el,y=0){if(el&&!Fx.off())el.animate([{opacity:0,transform:y?`translateY(${y}px)`:'none'},{opacity:1,transform:'none'}],{duration:240,easing:'cubic-bezier(.2,.8,.3,1)'})}};
+document.addEventListener('pointerdown',e=>{Fx.x=e.clientX;Fx.y=e.clientY;Fx.t=performance.now()},true);
+new MutationObserver(L=>L.forEach(({target:e})=>{if(!e.matches('.overlay,#findbar'))return;
+  if(e.hidden){if(e.contains(document.activeElement))document.activeElement.blur();return}
+  const near=performance.now()-Fx.t<700;e.style.setProperty('--dx',near?((Fx.x-innerWidth/2)*.07).toFixed()+'px':'0px');e.style.setProperty('--dy',near?((Fx.y-innerHeight/2)*.07).toFixed()+'px':'16px')
+})).observe(document.body,{subtree:true,attributes:true,attributeFilter:['hidden']});
+
 /* ===== окна ===== */
 function dialog({title,msg,input,def,buttons}){return new Promise(res=>{
   const d=$('#dlg');if(d._esc)d._esc();
@@ -65,11 +91,11 @@ const ask=(msg,ok='Удалить')=>dialog({title:'Подтверждение',
 const askText=(title,def,msg)=>dialog({title,msg,input:true,def,buttons:[['Отмена',null],['Готово','__input','primary']]});
 /* общее окно для форм и списков; buttons: [подпись, функция|null, класс]; функция вернула false — окно не закрывается */
 function openModal(title,html,buttons=[['Готово',null,'primary']],wide){
-  const m=$('#modal');$('#md-t').textContent=title;$('#md-b').innerHTML=html;m.firstElementChild.classList.toggle('wide',!!wide);
+  const m=$('#modal');clearTimeout(m._t);$('#md-t').textContent=title;$('#md-b').innerHTML=html;m.firstElementChild.classList.toggle('wide',!!wide);
   const f=$('#md-f');f.innerHTML='';
   buttons.forEach(([label,fn,cls])=>{const b=document.createElement('button');b.textContent=label;if(cls)b.className=cls;b.onclick=async()=>{if(fn&&await fn()===false)return;closeModal()};f.appendChild(b)});
   m.hidden=false;const first=$('#md-b input:not([type=checkbox]):not([type=radio]),#md-b textarea');if(first)setTimeout(()=>first.focus(),0)}
-function closeModal(){$('#modal').hidden=true;$('#md-b').innerHTML=''}
+function closeModal(){const m=$('#modal');m.hidden=true;$('#md-b').onclick=null;clearTimeout(m._t);m._t=setTimeout(()=>{if(m.hidden)$('#md-b').innerHTML=''},320)} // содержимое убирается, когда окно уже погасло
 
 /* ===== настройки: в приложении — файл meta.json, в браузере — localStorage ===== */
 const KV={data:{},

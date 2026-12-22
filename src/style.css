@@ -165,7 +165,8 @@ table.grid tr.hdr input{font-weight:700;background:var(--soft)}
 @media print{
  html,body{height:auto;background:#fff}
  body>*:not(#preview){display:none!important}
- #preview{position:static;display:block!important;background:none;padding:0}
+ #preview{position:static;display:block!important;background:none;padding:0;opacity:1!important;transition:none!important}
+ #preview>*{transform:none!important;transition:none!important}
  .pv-bar{display:none}.pv-scroll{overflow:visible;padding:0}
  #pv-page{box-shadow:none;width:auto;min-height:0;padding:0!important;margin:0}
  #pv-page img,#pv-page tr,#pv-page .eq{break-inside:avoid}

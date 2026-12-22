@@ -1,7 +1,7 @@
 @media screen{
 /* Стеклянное оформление поверх style.css. Только для экрана: печать и PDF его не видят. */
 html[data-skin]{--r:20px;--rs:12px;--focus:var(--ring);--spec:rgba(255,255,255,.95);--rim:rgba(255,255,255,.55);--drop:0 10px 34px rgba(24,38,72,.16),0 1px 3px rgba(24,38,72,.08);--edge:rgba(20,30,60,.08)}
-html[data-skin][data-theme=dark]{--spec:rgba(255,255,255,.34);--rim:rgba(255,255,255,.12);--drop:0 14px 40px rgba(0,0,0,.45),0 1px 3px rgba(0,0,0,.4);--edge:rgba(255,255,255,.1)}
+html[data-skin][data-theme=dark]{--spec:rgba(255,255,255,.15);--rim:rgba(255,255,255,.055);--drop:0 14px 40px rgba(0,0,0,.45),0 1px 3px rgba(0,0,0,.4);--edge:rgba(255,255,255,.06)}
 html[data-skin] body{background:var(--wall);background-size:cover;overflow:hidden;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI Variable Text","Segoe UI",sans-serif;-webkit-font-smoothing:antialiased;letter-spacing:-.005em}
 
 /* сетка: статья прокручивается под панелями */
@@ -29,7 +29,7 @@ html[data-skin] .tab{padding:0 6px 0 16px;opacity:.86}
 html[data-skin] .tab.active{opacity:1;background:var(--glass2);color:var(--accent)}
 html[data-skin] #tabs{padding:14px 6px;margin:-14px -6px}
 html[data-skin] #brand{font-size:15px;font-weight:700;color:var(--ink);letter-spacing:-.02em}
-html[data-skin] #top>button.primary{background:var(--tint);color:var(--onaccent)}
+html[data-skin] #top>button.primary{background:var(--tint) border-box;color:var(--onaccent);-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:0 4px 14px var(--ring2)}
 html[data-skin] #savemsg{color:var(--muted)}
 
 /* боковая навигация */
@@ -46,7 +46,7 @@ html[data-skin] .badge{background:var(--hover);font-weight:600}
 html[data-skin] button{border-radius:999px;border-color:transparent;background:var(--btn);padding:7px 15px;transition:transform .12s,background .15s,filter .15s}
 html[data-skin] button:hover{background:var(--btnh);border-color:transparent}
 html[data-skin] button:active{transform:scale(.97)}
-html[data-skin] button.primary{background:var(--tint);color:var(--onaccent);box-shadow:inset 0 1px 0 rgba(255,255,255,.45),inset 0 -1px 0 rgba(0,0,0,.08),0 4px 14px var(--ring2)}
+html[data-skin] button.primary{background:var(--tint);color:var(--onaccent);border-color:transparent;background-origin:border-box;box-shadow:0 4px 14px var(--ring2)}
 html[data-skin] button.icon{padding:4px 9px}
 html[data-skin] :is(input,textarea,select){border-radius:var(--rs);border-color:var(--line);background:var(--field)}
 html[data-skin] :is(input,textarea,select,.ed):focus{outline:3px solid var(--focus);outline-offset:0}
@@ -72,7 +72,10 @@ html[data-skin] .reftabs button{border-radius:999px;background:none}
 html[data-skin] .reftabs button.on{background:var(--paper);box-shadow:0 1px 4px var(--edge),0 0 0 .5px var(--edge)}
 
 /* окна */
-html[data-skin] .overlay{background:var(--veil);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+html[data-skin] .overlay{background:var(--veil);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}
+html[data-skin] :is(.modal,.startwrap .card){-webkit-backdrop-filter:none!important;backdrop-filter:none!important;background:var(--panel)!important}
+html[data-skin] :is(#top>button,.tab){-webkit-backdrop-filter:blur(14px) saturate(1.4);backdrop-filter:blur(14px) saturate(1.4)}
+html[data-skin] #top>button.primary{-webkit-backdrop-filter:none;backdrop-filter:none}
 html[data-skin] .modal{border-radius:28px;padding:24px 26px}
 html[data-skin] .startwrap .card{border-radius:28px;background:var(--glass2)}
 html[data-skin] .opt{border-radius:16px}
@@ -154,10 +157,10 @@ html[data-skin] .rt:focus-within .bar{background:var(--glass2)}
 /* блик за указателем */
 html[data-skin] :is(#nav,#side){position:relative;background-image:radial-gradient(calc(var(--lo,0)*230px + 1px) circle at var(--mx,50%) var(--my,0px),var(--glow),transparent),linear-gradient(160deg,var(--gloss),transparent 22%,transparent 78%,var(--gloss2))}
 /* отметка раздела переезжает, а не перескакивает */
-html[data-skin] #nav:before{content:"";position:absolute;left:10px;right:10px;top:0;height:var(--ph,0px);transform:translateY(var(--py,0));border-radius:var(--rs);background:var(--sel);box-shadow:inset 0 1px 0 var(--spec),0 2px 8px var(--edge);transition:transform .38s cubic-bezier(.3,1.35,.5,1),height .25s}
+html[data-skin] #nav:before{content:"";position:absolute;left:10px;right:10px;top:0;height:var(--ph,0px);transform:translateY(var(--py,0));border-radius:var(--rs);background:var(--sel);box-shadow:inset 0 1px 0 var(--spec),0 2px 8px var(--edge);transition:transform .32s cubic-bezier(.22,1,.36,1),height .25s}
 html[data-skin] #nav a{position:relative}
 html[data-skin] #nav a.active{background:none;box-shadow:none}
-html[data-skin] #nav a:not(.sub):before{background:var(--accent);opacity:1;transition:transform .3s cubic-bezier(.3,1.7,.5,1)}
+html[data-skin] #nav a:not(.sub):before{background:var(--accent);opacity:1;transition:transform .22s cubic-bezier(.22,1,.36,1)}
 html[data-skin] #nav a:hover:before{transform:scale(1.16)}
 /* точка у раздела: закрашена, когда в нём есть текст */
 html[data-skin] #nav a.sub:before{content:"";flex:none;width:8px;height:8px;border-radius:50%;border:1.6px solid var(--muted);margin-left:-19px;margin-right:1px;transition:background .3s,border-color .3s,transform .3s}
@@ -173,13 +176,31 @@ html[data-skin] #ready span{align-self:start;font-size:12px;color:var(--muted)}
 /* отклик */
 html[data-skin] #editor>.card{transition:box-shadow .3s;box-shadow:0 2px 10px var(--edge)}
 html[data-skin] #editor>.card:focus-within{box-shadow:var(--drop)}
-html[data-skin] :is(button,.tab,.opt,.thumb){transition:transform .28s cubic-bezier(.3,1.6,.5,1),background .15s,box-shadow .2s,filter .15s}
-html[data-skin] :is(#top>button,.tab,button.primary,.opt):hover{transform:translateY(-1px)}
-html[data-skin] button:active{transform:scale(.95)}
-html[data-skin] .overlay:not([hidden])>:is(.modal,.startwrap){animation:pop .34s cubic-bezier(.25,1.25,.45,1)}
+html[data-skin] :is(button,.tab,.opt,.thumb){transition:transform .2s cubic-bezier(.22,1,.36,1),background .15s,box-shadow .2s,filter .15s}
+html[data-skin] button:active{transform:scale(.97)}
+/* окна выходят со стороны нажатой кнопки и уходят туда же; закрываются быстрее, чем открываются */
+@supports not (transition-behavior:allow-discrete){html[data-skin] .overlay:not([hidden])>:is(.modal,.startwrap){animation:pop .34s cubic-bezier(.25,1.25,.45,1)}}
 @keyframes pop{from{opacity:0;transform:scale(.95) translateY(12px)}}
+@supports (transition-behavior:allow-discrete){
+html[data-skin] .overlay{transition:opacity .26s ease-out,display .26s allow-discrete}
+html[data-skin] .overlay>*{transition:transform .36s cubic-bezier(.22,1,.36,1);will-change:transform}
+html[data-skin] #findbar{transform-origin:100% 0;transition:opacity .2s ease-out,transform .28s cubic-bezier(.22,1,.36,1),display .2s allow-discrete}
+html[data-skin] :is(.overlay,#findbar)[hidden]{opacity:0;pointer-events:none;transition-duration:.2s;transition-timing-function:ease-in}
+html[data-skin] .overlay[hidden]>*{transition:transform .2s ease-in}
+html[data-skin] .overlay[hidden]>:is(.modal,.startwrap){transform:translate(var(--dx,0px),var(--dy,16px)) scale(.965)}
+html[data-skin] #preview[hidden]>.pv-bar{transform:translateY(-100%)}
+html[data-skin] #preview[hidden]>.pv-scroll{transform:translateY(28px)}
+html[data-skin] #findbar[hidden]{transform:translateY(-10px) scale(.94)}
+@starting-style{
+html[data-skin] :is(.overlay,#findbar):not([hidden]){opacity:0}
+html[data-skin] .overlay:not([hidden])>:is(.modal,.startwrap){transform:translate(var(--dx,0px),var(--dy,16px)) scale(.965)}
+html[data-skin] #preview:not([hidden])>.pv-bar{transform:translateY(-100%)}
+html[data-skin] #preview:not([hidden])>.pv-scroll{transform:translateY(28px)}
+html[data-skin] #findbar:not([hidden]){transform:translateY(-10px) scale(.94)}
+}
+}
 html[data-skin] #savemsg:not(:empty):before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--ok);margin-right:7px;vertical-align:1px}
-html[data-skin] #toast{border-radius:999px;padding:11px 20px;transition:opacity .2s,transform .35s cubic-bezier(.3,1.5,.5,1);transform:translate(-50%,14px)}
+html[data-skin] #toast{border-radius:999px;padding:11px 20px;transition:opacity .2s,transform .3s cubic-bezier(.22,1,.36,1);transform:translate(-50%,14px)}
 html[data-skin] #toast.on{transform:translate(-50%,0)}
 @media(prefers-reduced-motion:reduce){html[data-skin] .overlay>*{animation:none!important}html[data-skin] body:before,html[data-skin] body:after{transform:none}}
 /* пояснения под значком «?» */
@@ -191,7 +212,7 @@ html[data-skin][data-theme=dark] button.q:is(:hover,:focus-visible,[aria-describ
 html[data-skin] button.q[hidden]{display:none}
 html[data-skin] button.q.w{position:relative}
 html[data-skin] button.q.w:after{content:"";position:absolute;right:-2px;top:-2px;width:7px;height:7px;border-radius:50%;background:var(--warn);box-shadow:0 0 0 2px var(--solid)}
-html[data-skin] #tip{position:fixed;z-index:95;left:0;top:0;width:max-content;max-width:300px;padding:10px 14px;border-radius:14px;background:var(--solid);color:var(--ink);font-size:13px;line-height:1.45;text-align:left;box-shadow:0 0 0 1px var(--line),var(--drop);opacity:0;visibility:hidden;pointer-events:none;transform:translateY(-4px);transition:opacity .16s,transform .22s cubic-bezier(.25,1.25,.45,1),visibility 0s .16s}
+html[data-skin] #tip{position:fixed;z-index:95;left:0;top:0;width:max-content;max-width:300px;padding:10px 14px;border-radius:14px;background:var(--solid);color:var(--ink);font-size:13px;line-height:1.45;text-align:left;box-shadow:0 0 0 1px var(--line),var(--drop);opacity:0;visibility:hidden;pointer-events:none;transform:translateY(-4px);transition:opacity .16s,transform .2s cubic-bezier(.22,1,.36,1),visibility 0s .16s}
 html[data-skin] #tip.up{transform:translateY(4px)}
 html[data-skin] #tip.on{opacity:1;visibility:visible;transform:none;transition-delay:0s}
 html[data-skin] #tip:before{content:"";position:absolute;left:var(--ax,50%);top:-5px;width:10px;height:10px;margin-left:-5px;background:var(--solid);border-radius:3px 0 0 0;box-shadow:-1px -1px 0 var(--line);transform:rotate(45deg)}

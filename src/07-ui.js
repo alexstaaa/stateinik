@@ -15,10 +15,11 @@ function updateSaveState(){if(Native&&App.told!==App.dirty.size){App.told=App.di
   $('#savemsg').textContent=!App.cur?'':App.dirty.has(App.cur)?(App.settings.autosave?'сохраняется…':'не сохранено'):'всё сохранено'}
 
 /* ===== проекты и вкладки ===== */
-function renderTabs(){$('#tabs').innerHTML=App.open.map(id=>{const p=App.projects[id];return`<div class="tab ${id===App.cur?'active':''}" data-act="tab" data-id="${id}" title="Двойной щелчок или F2 — переименовать"><span>${esc(tabName(p))}</span>${App.dirty.has(id)?'<i class="dot">•</i>':''}<button class="x" data-act="closeTab" data-id="${id}" title="Закрыть" aria-label="Закрыть">✕</button></div>`}).join('');
+function renderTabs(){Fx.list($('#tabs'),()=>[...App.open],drawTabs)}
+function drawTabs(){$('#tabs').innerHTML=App.open.map(id=>{const p=App.projects[id];return`<div class="tab ${id===App.cur?'active':''}" data-act="tab" data-id="${id}" title="Двойной щелчок или F2 — переименовать"><span>${esc(tabName(p))}</span>${App.dirty.has(id)?'<i class="dot">•</i>':''}<button class="x" data-act="closeTab" data-id="${id}" title="Закрыть" aria-label="Закрыть">✕</button></div>`}).join('');
   const a=$('#tabs .active'),t=$('#tabs');if(a&&App.tabShown!==App.cur){App.tabShown=App.cur;const A=a.getBoundingClientRect(),B=t.getBoundingClientRect();if(A.left<B.left||A.right>B.right)t.scrollLeft+=A.left-B.left-20}}
-function switchTo(id){const p=App.projects[id];if(!p)return;if(App.cur&&App.cur!==id)App.scroll={...App.scroll,[App.cur]:$('#editor').scrollTop};
-  if(!App.open.includes(id))App.open.push(id);App.cur=id;App.selFig=p.figs[0]?p.figs[0].id:null;App.selTbl=p.tables[0]?p.tables[0].id:null;App.lastRange=null;App.cell=null;App.editRef=null;persistOpen();renderEditor();$('#start').hidden=true;$('#editor').scrollTop=(App.scroll||{})[id]||0;
+function switchTo(id){const p=App.projects[id];if(!p)return;const other=App.shown!==id;App.shown=id;if(App.cur&&App.cur!==id)App.scroll={...App.scroll,[App.cur]:$('#editor').scrollTop};
+  if(!App.open.includes(id))App.open.push(id);App.cur=id;App.selFig=p.figs[0]?p.figs[0].id:null;App.selTbl=p.tables[0]?p.tables[0].id:null;App.lastRange=null;App.cell=null;App.editRef=null;persistOpen();renderEditor();$('#start').hidden=true;$('#editor').scrollTop=(App.scroll||{})[id]||0;if(other)Fx.show($('#editor'),10);
   if(!App.snapAt[id]){App.snapAt[id]=Date.now();Store.snaps(id).then(s=>{if(!s.length||s[0].ts<p.modified)return Store.snapPut(p)}).catch(e=>logError(e))}}
 async function addProject(p,msg){App.projects[p.id]=p;switchTo(p.id);App.dirty.add(p.id);await save(p.id,true);if(msg)toast(msg)}
 const createProject=type=>addProject(newProject(type),'Создан новый проект');
@@ -82,7 +83,8 @@ ${p.sections.map((s,i)=>sectionCard(s,i,p.sections.length)).join('')}
   $$('#editor .ed').forEach(el=>{el.innerHTML=getHtml(p,el.dataset.ed);padCaret(el)});
   renderPeople();renderAuthors();renderAffs();renderFigs();renderTables();renderRefs();renderRefPane();renumber(true);renderTabs();updateStatus();updateSaveState();$('#editor').scrollTop=0}
 /* перерисовать редактор, не теряя места */
-function refresh(){const y=$('#editor').scrollTop;App.lastRange=null;renderEditor();$('#editor').scrollTop=y}
+function refresh(after){const E=$('#editor'),keys=()=>[...E.children].map(c=>c.id||'add');E._ids=keys();
+  Fx.list(E,keys,()=>{const y=E.scrollTop;App.lastRange=null;renderEditor();E.scrollTop=y;if(after)after()})}
 
 const navItems=p=>[['s-params','Параметры','params'],['s-authors','Авторы'],['s-abs','Аннотация'],['s-kw','Ключевые слова'],...p.sections.map(s=>['sec-'+s.id,clean(s.title)||'Без названия','',1]),['s-figs','Рисунки','figs'],['s-tables','Таблицы','tables'],['s-extra','Дополнительно'],['s-refs','Литература','refs'],['s-notes','Заметки']];
 function renderNav(){const p=P();if(!p){$('#nav').innerHTML='';return}const miss=!clean(p.titleRu);
@@ -107,12 +109,14 @@ function updateStatus(){const p=P();if(!p){$('#checks').innerHTML='';$('#stats')
 function renderPeople(){const m=new Map();Object.values(App.projects).forEach(p=>p.authors.forEach(a=>{const n=clean(a.name);if(n&&!m.has(n))m.set(n,1)}));$('#people').innerHTML=[...m.keys()].map(n=>`<option value="${esc(n)}">`).join('')}
 const inp=(L,i,f,v,ph,x='')=>`<input data-list="${L}" data-i="${i}" data-f="${f}" placeholder="${ph}" title="${ph}" value="${esc(v)}" ${x}>`;
 const ctl=(L,i,n)=>`<button class="icon" data-act="moveItem" data-list="${L}" data-i="${i}" data-d="-1" title="Выше" ${i?'':'disabled'}>↑</button><button class="icon" data-act="moveItem" data-list="${L}" data-i="${i}" data-d="1" title="Ниже" ${i<n-1?'':'disabled'}>↓</button><button class="icon" data-act="delItem" data-list="${L}" data-i="${i}" title="Удалить">✕</button>`;
-function renderAuthors(){const p=P(),A=p.authors,open=App.openAuth||=new Set();
+function renderAuthors(){Fx.list($('#authors'),()=>P().authors.map(a=>a.id),drawAuthors)}
+function drawAuthors(){const p=P(),A=p.authors,open=App.openAuth||=new Set();
   $('#authors').innerHTML=A.map((a,i)=>`<div class="li"><div class="lirow"><span class="num">${i+1}.</span>${inp('authors',i,'name',a.name,'Фамилия И.О.','list="people"')}${inp('authors',i,'aff',a.aff,'№ афф.','class="narrow"')}</div>
   <div class="lirow">${inp('authors',i,'details',a.details,'степень, звание, должность, организация, город')}</div>
   <details class="more" data-id="${a.id}" ${open.has(a.id)?'open':''}><summary>Имя на английском, почта, ORCID, SPIN</summary><div class="lirow">${inp('authors',i,'nameEn',a.nameEn,'Ivanov I.I.')}${inp('authors',i,'email',a.email,'e-mail',a.email.trim()&&!emailOk(a.email.trim())?'class="inv"':'')}</div><div class="lirow">${inp('authors',i,'orcid',a.orcid,'ORCID 0000-0000-0000-0000',a.orcid.trim()&&!orcidOk(a.orcid.trim())?'class="inv"':'')}${inp('authors',i,'spin',a.spin,'SPIN 0000-0000')}</div><label class="row"><input type="checkbox" data-act="corr" data-i="${i}" ${a.corr?'checked':''}> Автор для переписки</label></details>
   <div class="lirow" style="justify-content:flex-end;margin-top:4px">${ctl('authors',i,A.length)}</div></div>`).join('')||'<div class="empty">Авторов пока нет</div>'}
-function renderAffs(){const A=P().affs;$('#affs').innerHTML=A.map((a,i)=>`<div class="li"><div class="lirow"><span class="num">${i+1}</span>${inp('affs',i,'text',a.text,'Организация, город, страна')}</div><div class="lirow">${inp('affs',i,'textEn',a.textEn,'То же на английском')}${ctl('affs',i,A.length)}</div></div>`).join('')||'<div class="empty">Аффилиаций пока нет</div>'}
+function renderAffs(){Fx.list($('#affs'),()=>P().affs.map(a=>a.id),drawAffs)}
+function drawAffs(){const A=P().affs;$('#affs').innerHTML=A.map((a,i)=>`<div class="li"><div class="lirow"><span class="num">${i+1}</span>${inp('affs',i,'text',a.text,'Организация, город, страна')}</div><div class="lirow">${inp('affs',i,'textEn',a.textEn,'То же на английском')}${ctl('affs',i,A.length)}</div></div>`).join('')||'<div class="empty">Аффилиаций пока нет</div>'}
 
 /* --- рисунки --- */
 const curFig=()=>P().figs.find(f=>f.id===App.selFig);
@@ -148,7 +152,8 @@ function setTableRows(rows){const t=curTbl();if(!t)return;rows=normRows(rows);if
 function focusCell(r,c){const el=$(`[data-cell="${r},${c}"]`);if(el){el.focus();el.select()}}
 
 /* --- литература --- */
-function renderRefs(){const p=P(),used=new Set(usedRefs(p)),n=p.refs.length;$('#reflist').innerHTML=n?p.refs.map((r,i)=>`<div class="refrow ${used.has('ref:'+r.id)?'':'un'}"><span class="num" title="${used.has('ref:'+r.id)?'':'На источник нет ссылки в тексте'}">${i+1}.</span><div class="grow"><textarea rows="2" data-list="refs" data-i="${i}" data-f="text" aria-label="Источник ${i+1}">${esc(r.text)}</textarea>${p.fmt.refsEn?`<textarea rows="2" data-list="refs" data-i="${i}" data-f="textEn" placeholder="${esc(cyr(r.text)?translit(r.text):r.text)}">${esc(r.textEn)}</textarea>`:''}</div><button class="icon" data-act="citeRef" data-i="${i}" title="Вставить ссылку у курсора">[${i+1}]</button>${r.data?`<button class="icon" data-act="editRef" data-i="${i}" title="Изменить по полям">✎</button>`:''}${ctl('refs',i,n)}</div>`).join(''):'<div class="empty">Список литературы пуст</div>'}
+function renderRefs(){Fx.list($('#reflist'),()=>P().refs.map(r=>r.id),drawRefs)}
+function drawRefs(){const p=P(),used=new Set(usedRefs(p)),n=p.refs.length;$('#reflist').innerHTML=n?p.refs.map((r,i)=>`<div class="refrow ${used.has('ref:'+r.id)?'':'un'}"><span class="num" title="${used.has('ref:'+r.id)?'':'На источник нет ссылки в тексте'}">${i+1}.</span><div class="grow"><textarea rows="2" data-list="refs" data-i="${i}" data-f="text" aria-label="Источник ${i+1}">${esc(r.text)}</textarea>${p.fmt.refsEn?`<textarea rows="2" data-list="refs" data-i="${i}" data-f="textEn" placeholder="${esc(cyr(r.text)?translit(r.text):r.text)}">${esc(r.textEn)}</textarea>`:''}</div><button class="icon" data-act="citeRef" data-i="${i}" title="Вставить ссылку у курсора">[${i+1}]</button>${r.data?`<button class="icon" data-act="editRef" data-i="${i}" title="Изменить по полям">✎</button>`:''}${ctl('refs',i,n)}</div>`).join(''):'<div class="empty">Список литературы пуст</div>'}
 function renderRefPane(){$$('.reftabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===App.refTab));const p=P(),n=p.refs.length+1,ed=App.editRef&&p.refs.find(r=>r.id===App.editRef);
   if(App.refTab==='search'){renderSearchPane();return}
   if(App.refTab==='quick'){$('#refpane').innerHTML=`<div class="qh" style="margin-bottom:6px"><label class="f" style="margin:0" for="qa">Вставьте готовые ссылки, DOI или PMID, каждый источник с новой строки</label>${tipBtn('Описания по DOI берутся из Crossref, по PMID из PubMed, для этого нужен интернет. Сюда же можно вставить текст в формате RIS или BibTeX из Zotero, Mendeley, eLibrary.')}</div><textarea id="qa" rows="4" placeholder="10.1093/milmed/usx086"></textarea>
@@ -324,9 +329,9 @@ const actions={
     if(L==='affs')p.authors.forEach(a=>a.aff=affNums(a).map(Number).filter(n=>n!==i+1).map(n=>n>i+1?n-1:n).join(', '));rerenderList(L);renumber();markDirty()},
   moveItem:e=>{const p=P(),L=e.dataset.list,i=+e.dataset.i,d=+e.dataset.d;if(L==='refs'){const a=[...p.refs];if(!moveIn(a,i,d))return;reorderRefs(p,a)}else if(!moveIn(p[L],i,d))return;
     if(L==='affs')p.authors.forEach(a=>a.aff=affNums(a).map(n=>+n===i+1?i+d+1:+n===i+d+1?i+1:+n).sort((x,y)=>x-y).join(', '));rerenderList(L);renumber();markDirty()},
-  addSec:async()=>{const p=P(),t=await askText('Новый раздел','');if(!t||!t.trim())return;const s={id:uid(),title:t.trim(),html:''};const k=p.sections.findIndex(x=>/^(заключение|выводы?)$/i.test(clean(x.title)));p.sections.splice(k<0?p.sections.length:k,0,s);refresh();markDirty();goTo('sec-'+s.id)},
+  addSec:async()=>{const p=P(),t=await askText('Новый раздел','');if(!t||!t.trim())return;const s={id:uid(),title:t.trim(),html:''};const k=p.sections.findIndex(x=>/^(заключение|выводы?)$/i.test(clean(x.title)));p.sections.splice(k<0?p.sections.length:k,0,s);refresh(()=>goTo('sec-'+s.id));markDirty()},
   delSec:async e=>{const p=P(),i=p.sections.findIndex(s=>s.id===e.dataset.id);if(i<0)return;if(htmlText(p.sections[i].html)){if(!await ask(`Удалить раздел «${p.sections[i].title}» вместе с текстом?`))return;await snap(p)}p.sections.splice(i,1);refresh();renumber();markDirty()},
-  moveSec:e=>{const p=P(),i=p.sections.findIndex(s=>s.id===e.dataset.id);if(moveIn(p.sections,i,+e.dataset.d)){refresh();renumber();markDirty();goTo('sec-'+e.dataset.id)}},
+  moveSec:e=>{const p=P(),i=p.sections.findIndex(s=>s.id===e.dataset.id);if(moveIn(p.sections,i,+e.dataset.d)){refresh(()=>goTo('sec-'+e.dataset.id));renumber();markDirty()}},
   addFig:()=>pickFiles('#file-img',['png','jpg','jpeg','gif','webp','bmp','tif','tiff','heic','svg'],true,addFigFiles),
   replFig:()=>{if(!curFig())return NEED('Выберите рисунок');App.replFig=true;pickFiles('#file-img',['png','jpg','jpeg','gif','webp','bmp','tif','tiff','heic','svg'],false,f=>{App.replFig=false;replaceFig(f[0])})},
   selFig:e=>{App.selFig=e.dataset.id;renderFigs()},
@@ -349,7 +354,7 @@ const actions={
   tblXlsx:()=>pickFiles('#file-xlsx',['xlsx','csv','tsv','txt'],false,fs=>onTableFile(fs[0])),
   tblPaste:async()=>{let s='';try{s=await navigator.clipboard.readText()}catch(e){}if(s&&s.trim()){const t=curTbl();if(t.rows.flat().some(x=>x)&&!await ask('Заменить содержимое таблицы данными из буфера?','Заменить'))return;setTableRows(parseDelimited(s));return}
     openModal('Вставка таблицы','<div class="hint">Скопируйте ячейки в Excel, Numbers или Word и вставьте сюда.</div><textarea id="pastearea" rows="8" style="margin-top:10px"></textarea>',[['Отмена',null],['Вставить',()=>{const s=$('#pastearea').value;if(s.trim())setTableRows(parseDelimited(s))},'primary']])},
-  refTab:e=>{App.refTab=e.dataset.t;renderRefPane()},srGo:()=>{Srch.q=$('#srq').value;runSearch()},srMore:()=>runSearch(true),srAdd:e=>addFound(+e.dataset.i,e),srWeb:e=>{Srch.q=$('#srq').value;searchWeb(e.dataset.w)},findArticles:()=>{if(!P())return;App.refTab='search';renderRefPane();goTo('s-refs');setTimeout(()=>{const q=$('#srq');if(q){q.scrollIntoView({block:'center'});q.focus()}},60)},
+  refTab:e=>{App.refTab=e.dataset.t;renderRefPane();Fx.show($('#refpane'))},srGo:()=>{Srch.q=$('#srq').value;runSearch()},srMore:()=>runSearch(true),srAdd:e=>addFound(+e.dataset.i,e),srWeb:e=>{Srch.q=$('#srq').value;searchWeb(e.dataset.w)},findArticles:()=>{if(!P())return;App.refTab='search';renderRefPane();goTo('s-refs');setTimeout(()=>{const q=$('#srq');if(q){q.scrollIntoView({block:'center'});q.focus()}},60)},
   quickAdd:()=>addRefs($('#qa').value),refImport:()=>pickFiles('#file-refs',['ris','bib','nbib','txt'],false,async f=>addRefs(await fileText(f[0]))),refOrder:e=>runOrder(e.dataset.by),refCheck,
   stepAdd:()=>{const p=P(),f=stepFields();if(!clean(f.title)){toast('Укажите хотя бы название источника',true);return}const nw=mkRef(f,p),ed=App.editRef&&p.refs.find(r=>r.id===App.editRef);if(ed)Object.assign(ed,nw,{id:ed.id,textEn:ed.textEn});else p.refs.push(nw);App.editRef=null;renderRefs();renderRefPane();markDirty();toast(ed?'Источник изменён':'Источник добавлен')},
   stepClear:()=>{App.editRef=null;renderRefPane()},editRef:e=>{App.editRef=P().refs[+e.dataset.i].id;App.refTab='step';renderRefPane();$('#refpane').scrollIntoView({block:'center'})},
