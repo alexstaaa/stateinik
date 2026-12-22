@@ -223,7 +223,7 @@ html[data-skin] .tab{padding:0 6px 0 16px;opacity:.86}
 html[data-skin] :is(#top>button,.tab){--drop:0 2px 6px rgba(24,38,72,.13)}
 html[data-skin][data-theme=dark] :is(#top>button,.tab){--drop:0 2px 6px rgba(0,0,0,.28)}
 html[data-skin] .tab.active{opacity:1;background:var(--glass2);color:var(--accent)}
-html[data-skin] #tabs{padding:14px 6px;margin:-14px -6px}
+html[data-skin] #tabs{padding:14px 6px;margin:-14px 4px -14px -6px}
 html[data-skin] #brand{font-size:15px;font-weight:700;color:var(--ink);letter-spacing:-.02em}
 html[data-skin] #top>button.primary{background:var(--tint) border-box;color:var(--onaccent);-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:0 4px 14px var(--ring2)}
 html[data-skin] #savemsg{color:var(--muted)}
@@ -300,7 +300,8 @@ html[data-skin][data-theme=dark]{--thumb:rgba(200,215,240,.24);--thumb2:rgba(200
 html[data-skin] :is(#nav,#side,.modal,.startwrap .card)::-webkit-scrollbar-track{margin:22px 0}
 html[data-skin] #editor::-webkit-scrollbar-track{margin:76px 0 14px}
 html[data-skin] :is(#nav,#side):not(:hover)::-webkit-scrollbar-thumb{background-color:transparent}
-html[data-skin] #tabs::-webkit-scrollbar{display:none}
+html[data-skin] #tabs::-webkit-scrollbar{display:none;width:0;height:0}
+html[data-skin] #tabs::-webkit-scrollbar-thumb,html[data-skin] #tabs::-webkit-scrollbar-track{display:none;background:none;border:0;margin:0;min-width:0;min-height:0}
 /* место под ползунок взято из поля панели: содержимое остаётся посередине */
 @supports(scrollbar-gutter:stable){html[data-skin] :is(#nav,#side,.modal,.startwrap .card){scrollbar-gutter:stable}html[data-skin] #side{padding-right:4px}html[data-skin] #nav{padding-right:0}html[data-skin] #nav:before{right:0!important}html[data-skin] .modal{padding-right:14px}html[data-skin] .startwrap .card{padding-right:10px}}
 html[data-skin][data-theme]{--focus:var(--ring)}
@@ -421,8 +422,13 @@ html[data-skin] #tip:before{background:var(--tipbg)}
 /* пустые рамки: надпись посередине */
 html[data-skin] :is(#figlist,.tlist)>.empty{flex:1;display:flex;align-items:center;justify-content:center;min-height:100px;padding:8px 24px;text-align:center}
 html[data-skin] .plist td.empty{text-align:center;padding:28px;font-weight:400;color:var(--muted);border-radius:14px}
+/* списки выбора: свой вид, иначе Safari рисует старые объёмные */
+html[data-skin] select{-webkit-appearance:none;appearance:none;padding-right:30px;background:var(--field) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none' stroke='%237d899d' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 4.7l3 3 3-3'/%3E%3C/svg%3E") no-repeat right 10px center/12px;text-overflow:ellipsis}
+html[data-skin] .rt .bar select{padding:4px 26px 4px 10px;background:transparent url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none' stroke='%237d899d' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 4.7l3 3 3-3'/%3E%3C/svg%3E") no-repeat right 8px center/12px}
+html[data-skin] .rt .bar select:hover{background-color:var(--hover)}
+html[data-skin] .rt .bar svg{display:block}
 /* узкое окно */
-@media(max-width:1120px){html[data-skin] #main{grid-template-columns:196px minmax(0,1fr) 256px}html[data-skin] #editor{padding:0 282px 160px 222px}html[data-skin] #findbar{right:280px}html[data-skin] .card{padding:18px 18px 20px}}
+@media(max-width:1120px){html[data-skin] #main{grid-template-columns:196px minmax(0,1fr) 256px}html[data-skin] #editor{padding:0 282px 160px 222px}html[data-skin] #findbar{right:280px}html[data-skin] .rt .bar button{padding:4px 6px}html[data-skin] .rt .bar select{width:92px}html[data-skin] #nav a:not(.sub){padding:8px 8px;gap:8px}html[data-skin] .card{padding:18px 18px 20px}}
 @media(max-width:860px){html[data-skin] #main{display:block;overflow:auto;padding-top:76px}html[data-skin] #editor{padding:0 12px 20px}html[data-skin] #editor:before{display:none}html[data-skin] #side{margin:0 12px 20px}html[data-skin] #findbar{left:14px;right:14px}html[data-skin] .startwrap{width:100%}html[data-skin] .rt .bar{position:static}}
 }
 </style>
@@ -1540,7 +1546,7 @@ function renderStartList(){const q=$('#st-search').value.trim().toLowerCase();
 
 /* ===== редактор ===== */
 const tb=(cmd,label,title)=>`<button data-cmd="${cmd}" title="${title}" aria-label="${title}">${label}</button>`,SEP='<span class="sep"></span>';
-function rt(key,ph,lang='ru'){const sec=key.startsWith('sec:');return`<div class="rt"><div class="bar"><select data-cmd="block" title="Стиль абзаца" aria-label="Стиль абзаца"><option value="p">Абзац</option><option value="h4">Подзаголовок</option></select>${SEP}${tb('bold','<b>Ж</b>',`Полужирный (${MOD}B)`)}${tb('italic','<i>К</i>',`Курсив (${MOD}I)`)}${tb('underline','<u>Ч</u>',`Подчёркнутый (${MOD}U)`)}${tb('superscript','x²','Верхний индекс')}${tb('subscript','x₂','Нижний индекс')}${SEP}${tb('justifyLeft','⇤','По левому краю')}${tb('justifyCenter','↔','По центру')}${tb('justifyRight','⇥','По правому краю')}${tb('justifyFull','☰','По ширине')}${SEP}${tb('insertUnorderedList','•','Маркированный список')}${tb('insertOrderedList','1.','Нумерованный список')}${SEP}${tb('up','A+','Крупнее')}${tb('down','A−','Мельче')}${tb('removeFormat','⌫','Убрать оформление')}${SEP}${tb('undo','↶',`Отменить (${MOD}Z)`)}${tb('redo','↷','Повторить')}${SEP}${tb('symbol','Ω','Специальный символ')}${tb('formula','√x','Формула')}${tb('link','URL','Ссылка на сайт')}${sec?tb('xref','[1] Ссылка',`Ссылка на источник, рисунок, таблицу или формулу (${MOD+SHIFT}K)`):''}</div><div class="ed" contenteditable="true" spellcheck="true" lang="${lang}" role="textbox" aria-multiline="true" data-ed="${key}" data-ph="${esc(ph||'')}"></div></div>`}
+function rt(key,ph,lang='ru'){const sec=key.startsWith('sec:');return`<div class="rt"><div class="bar"><select data-cmd="block" title="Стиль абзаца" aria-label="Стиль абзаца"><option value="p">Абзац</option><option value="h4">Подзаголовок</option></select>${SEP}${tb('bold','<b>Ж</b>',`Полужирный (${MOD}B)`)}${tb('italic','<i>К</i>',`Курсив (${MOD}I)`)}${tb('underline','<u>Ч</u>',`Подчёркнутый (${MOD}U)`)}${tb('superscript','x²','Верхний индекс')}${tb('subscript','x₂','Нижний индекс')}${SEP}${tb('justifyLeft','⇤','По левому краю')}${tb('justifyCenter','↔','По центру')}${tb('justifyRight','⇥','По правому краю')}${tb('justifyFull','☰','По ширине')}${SEP}${tb('insertUnorderedList','•','Маркированный список')}${tb('insertOrderedList','1.','Нумерованный список')}${SEP}${tb('up','A+','Крупнее')}${tb('down','A−','Мельче')}${tb('removeFormat','⌫','Убрать оформление')}${SEP}${tb('undo','<svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4L3.500 7.500 7 11M3.500 7.500H12a4.200 4.200 0 0 1 0 8.500H8"/></svg>',`Отменить (${MOD}Z)`)}${tb('redo','<svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 4l3.500 3.500L13 11M16.500 7.500H8a4.200 4.200 0 0 0 0 8.500h4"/></svg>','Повторить')}${SEP}${tb('symbol','Ω','Специальный символ')}${tb('formula','√x','Формула')}${tb('link','URL','Ссылка на сайт')}${sec?tb('xref','[1] Ссылка',`Ссылка на источник, рисунок, таблицу или формулу (${MOD+SHIFT}K)`):''}</div><div class="ed" contenteditable="true" spellcheck="true" lang="${lang}" role="textbox" aria-multiline="true" data-ed="${key}" data-ph="${esc(ph||'')}"></div></div>`}
 const fld=(k,label,ph='')=>`<div><label class="f">${label}</label><input data-k="${k}" placeholder="${esc(ph)}"></div>`;
 function sectionCard(s,i,n){return`<section class="card" id="sec-${s.id}"><div class="cardhead"><input data-sec="${s.id}" value="${esc(s.title)}" placeholder="Название раздела" aria-label="Название раздела"><button class="icon" data-act="moveSec" data-id="${s.id}" data-d="-1" title="Поднять раздел" ${i?'':'disabled'}>↑</button><button class="icon" data-act="moveSec" data-id="${s.id}" data-d="1" title="Опустить раздел" ${i<n-1?'':'disabled'}>↓</button><button class="icon" data-act="delSec" data-id="${s.id}" title="Удалить раздел">✕</button></div>${rt('sec:'+s.id,'Текст раздела')}<div class="hint" data-cnt="sec:${s.id}"></div></section>`}
 /* пояснение прячется под значок рядом с заголовком */

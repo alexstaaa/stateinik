@@ -96,6 +96,7 @@ setpl CFBundleIdentifier -string "${APPID}"
 setpl CFBundleShortVersionString -string "${VERSION}"
 setpl CFBundleVersion -string "${VERSION}"
 setpl CFBundleDevelopmentRegion -string "ru"
+setpl NSLocalNetworkUsageDescription -string "Нужно только для печати: так macOS находит принтеры в вашей сети. Без разрешения всё остальное работает."
 setpl NSHighResolutionCapable -bool YES
 setpl LSMinimumSystemVersion -string "11.0"
 setpl LSApplicationCategoryType -string "public.app-category.productivity"
