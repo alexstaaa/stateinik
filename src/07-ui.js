@@ -88,8 +88,8 @@ function refresh(){const y=$('#editor').scrollTop;App.lastRange=null;renderEdito
 const navItems=p=>[['s-params','Параметры','params'],['s-authors','Авторы'],['s-abs','Аннотация'],['s-kw','Ключевые слова'],...p.sections.map(s=>['sec-'+s.id,clean(s.title)||'Без названия','',1]),['s-figs','Рисунки','figs'],['s-tables','Таблицы','tables'],['s-extra','Дополнительно'],['s-refs','Литература','refs'],['s-notes','Заметки']];
 function renderNav(){const p=P();if(!p){$('#nav').innerHTML='';return}const miss=!clean(p.titleRu);
   $('#nav').innerHTML='<div class="cap">Структура</div>'+navItems(p).map(([id,t,b,sub],i)=>`<a href="#${id}" data-act="nav" data-id="${id}" class="${sub?'sub':''}" title="${esc(t)}${i<9?' ('+MOD+(i+1)+')':''}"><span>${esc(t)}</span>${b==='params'?(miss?'<span class="badge w">!</span>':''):b?`<span class="badge">${p[b].length}</span>`:''}</a>`).join('');hiliteNav()}
-function hiliteNav(){const ed=$('#editor'),top=ed.getBoundingClientRect().top;let cur=null;for(const a of $$('#nav a')){const el=document.getElementById(a.dataset.id);if(el&&(!cur||el.getBoundingClientRect().top-top<=90))cur=a.dataset.id}$$('#nav a').forEach(a=>a.classList.toggle('active',a.dataset.id===cur))}
-function goTo(id){const el=document.getElementById(id),ed=$('#editor');if(el)ed.scrollTop+=el.getBoundingClientRect().top-ed.getBoundingClientRect().top-12}
+function hiliteNav(){const ed=$('#editor'),top=ed.getBoundingClientRect().top;let cur=null;for(const a of $$('#nav a')){const el=document.getElementById(a.dataset.id);if(el&&(!cur||el.getBoundingClientRect().top-top<=160))cur=a.dataset.id}$$('#nav a').forEach(a=>a.classList.toggle('active',a.dataset.id===cur))}
+function goTo(id){const el=document.getElementById(id),ed=$('#editor');if(el)ed.scrollTop+=el.getBoundingClientRect().top-ed.getBoundingClientRect().top-84}
 
 function updateCounts(){const p=P();if(!p)return;const F=p.fmt;$$('#editor [data-cnt]').forEach(el=>{const k=el.dataset.cnt;let s='',w=false;
   if(k==='absRu'||k==='absEn'){const n=htmlText(p[k]).length;s=`${n} зн.`+(F.minAbs?` Нужно от ${F.minAbs}.`:'');w=n<F.minAbs}
@@ -268,7 +268,8 @@ function settingsBox(){const S=App.settings;openModal('Настройки',`<lab
   <div style="margin-top:14px">${SC().map(([k,t])=>`<div class="row" style="padding:4px 0;border-bottom:1px solid var(--line)"><b style="width:120px">${k}</b><span>${t}</span></div>`).join('')}</div><div class="hint" style="margin-top:12px">Статейник ${VERSION}${Native?', приложение для Mac':', в браузере'}</div>`);
   $('#set-th').value=S.theme;$('#md-b').onchange=()=>{S.theme=$('#set-th').value;S.shortcuts=$('#set-sc').checked;const was=S.autosave;S.autosave=$('#set-as').checked;saveSettings();applyTheme();updateSaveState();if(S.autosave&&!was)App.dirty.forEach(schedule)}}
 const darkMq=window.matchMedia('(prefers-color-scheme: dark)');
-function applyTheme(){const t=App.settings.theme;document.documentElement.dataset.theme=t==='dark'||t==='auto'&&darkMq.matches?'dark':'light'}
+/* на время смены темы переходы выключены, иначе кнопки застревают между цветами */
+function applyTheme(){const t=App.settings.theme,R=document.documentElement,v=t==='dark'||t==='auto'&&darkMq.matches?'dark':'light';if(R.dataset.theme===v)return;R.classList.add('still');R.dataset.theme=v;setTimeout(()=>R.classList.remove('still'),200);if(Native)Native.call('theme',{dark:v==='dark'})}
 if(darkMq.addEventListener)darkMq.addEventListener('change',applyTheme);
 
 /* --- экспорт --- */

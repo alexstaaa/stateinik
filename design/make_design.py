@@ -9,12 +9,7 @@ s, n = re.subn(r"'stj\.(\w+)'", r"'stjdesign.\1'", s)
 assert n > 5
 s = s.replace("indexedDB.open(name,1)", "indexedDB.open('design-'+name,1)")
 s = s.replace("+12-12", "")
-a = ".getBoundingClientRect().top-12}"
-assert s.count(a) == 1
-s = s.replace(a, ".getBoundingClientRect().top-(document.documentElement.dataset.skin?84:12)}")
-a = "getBoundingClientRect().top-top<=90)"
-assert s.count(a) == 1
-s = s.replace(a, "getBoundingClientRect().top-top<=(document.documentElement.dataset.skin?160:90))")
+s = s.replace(' data-skin="glass"', '')
 s = s.replace('<title>Статейник</title>', '<title>Статейник: варианты дизайна</title>')
 i = s.index('</style>')
 s = s[:i] + css + '''

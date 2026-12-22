@@ -20,14 +20,14 @@ def build_html():
     if '(?<!' in js or '(?<=' in js:
         sys.exit('просмотр назад в регулярном выражении: Safari до 16.4 не запустит программу')
     html = f'''<!DOCTYPE html>
-<html lang="ru">
+<html lang="ru" data-skin="glass">
 <head>
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="{CSP}">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Статейник</title>
 <style>
-{read(SRC / 'style.css')}</style>
+{read(SRC / 'style.css')}{read(SRC / 'glass.css')}</style>
 </head>
 <body>
 {read(SRC / 'body.html')}

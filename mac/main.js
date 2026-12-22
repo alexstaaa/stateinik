@@ -231,6 +231,7 @@ function onMessage(json) {
         if (/^https?:\/\//i.test(m.url)) $.NSWorkspace.sharedWorkspace.openURL($.NSURL.URLWithString($(m.url)));
         break;
       case 'log':      log(m.text); break;
+      case 'theme':    paintWindow(!!m.dark); break;
       case 'dirty':    G.dirty = Number(m.n) || 0; break;
       case 'ready':
         G.ready = true;
@@ -272,6 +273,13 @@ function finish() {
   // запасной выход, если terminate: по какой-то причине не сработает
   $.NSTimer.scheduledTimerWithTimeIntervalTargetSelectorUserInfoRepeats(2, G.ctl, 'hardExit:', null, false);
   $.NSApplication.sharedApplication.terminate(null);
+}
+
+/* ---------- цвет строки заголовка под оформление страницы ---------- */
+function paintWindow(dark) {
+  G.win.appearance = $.NSAppearance.appearanceNamed($(dark ? 'NSAppearanceNameDarkAqua' : 'NSAppearanceNameAqua'));
+  G.win.backgroundColor = dark ? $.NSColor.colorWithSRGBRedGreenBlueAlpha(0.15, 0.19, 0.24, 1) : $.NSColor.colorWithSRGBRedGreenBlueAlpha(0.93, 0.95, 0.97, 1);
+  G.win.titlebarAppearsTransparent = true;
 }
 
 /* ---------- масштаб ---------- */

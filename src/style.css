@@ -21,6 +21,7 @@ h4{margin:0 0 8px;font-size:14px}
 .req{color:var(--bad)}
 .hint{color:var(--muted);font-size:12px;margin-top:5px}
 .hint.w{color:var(--warn)}
+.hint a,.found a{color:var(--accent)}
 .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .row2{display:grid;grid-template-columns:1fr 1fr;gap:4px 16px}
 .row3{display:grid;grid-template-columns:repeat(3,1fr);gap:4px 16px}
@@ -180,3 +181,4 @@ table.grid tr.hdr input{font-weight:700;background:var(--soft)}
 .found .grow>span,.found small{display:block;margin-top:3px;font-size:13px;color:var(--muted)}
 .found small{font-size:12px}
 .found .num{white-space:nowrap;color:var(--accent);padding-top:4px}
+html.still *,html.still :before,html.still :after{transition:none!important}
