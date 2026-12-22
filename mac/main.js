@@ -127,6 +127,20 @@ function openDialog(types, multiple) {
   return out;
 }
 
+// картинка из буфера обмена в PNG; null — картинки там нет
+function clipImage() {
+  var pb = $.NSPasteboard.generalPasteboard, d = pb.dataForType($('public.png'));
+  if (isNil(d)) {
+    var img = $.NSImage.alloc.initWithPasteboard(pb);
+    if (isNil(img)) return null;
+    var rep = $.NSBitmapImageRep.imageRepWithData(img.TIFFRepresentation);
+    if (isNil(rep)) return null;
+    d = rep.representationUsingTypeProperties(4, $.NSDictionary.dictionary);
+    if (isNil(d)) return null;
+  }
+  return { b64: ObjC.unwrap(d.base64EncodedStringWithOptions(0)) };
+}
+
 /* ---------- печать и PDF ---------- */
 // file — путь, если нужен PDF без окна печати; иначе показываем окно печати macOS
 function startPrint(rid, margins, file, viaPanel) {
@@ -209,6 +223,7 @@ function onMessage(json) {
       case 'snapDel':  r = rmFile(HDIR + '/' + sid(m.id) + '/' + sts(m.ts) + '.json'); break;
       case 'save':     r = saveFile(m.name, m.b64); break;
       case 'open':     r = openDialog(m.types, m.multiple); break;
+      case 'clipImage': r = clipImage(); break;
       case 'print':    startPrint(m._rid, m.margins, null); return;      // ответ придёт из printDone
       case 'pdf':      pdf(m._rid, m.name, m.margins); return;
       case 'reveal':   reveal(); r = true; break;

@@ -36,6 +36,15 @@ AS
 cat > "${W}/go.applescript" <<'AS'
 on run argv
   tell application "System Events"
+    -- первое окно выбора после входа в систему открывается долго
+    tell (first process whose bundle identifier is "ru.statejnik.app")
+      repeat 60 times
+        if (count of windows) > 1 then exit repeat
+        delay 0.5
+      end repeat
+      log "windows: " & (count of windows)
+    end tell
+    delay 1.5
     keystroke "g" using {command down, shift down}
     delay 2
     keystroke (item 1 of argv)
@@ -44,6 +53,25 @@ on run argv
     delay 2
   end tell
 end run
+AS
+cat > "${W}/cancelprint.applescript" <<'AS'
+tell application "System Events" to tell (first process whose bundle identifier is "ru.statejnik.app")
+  repeat 40 times
+    if exists sheet 1 of window 1 then exit repeat
+    delay 0.5
+  end repeat
+  delay 2
+  log "sheets: " & (count of sheets of window 1) & ", windows: " & (count of windows)
+  try
+    log (name of every button of sheet 1 of window 1)
+  end try
+  try
+    click button "Cancel" of sheet 1 of window 1
+    return "button"
+  end try
+  key code 53
+  return "esc"
+end tell
 AS
 key() { osascript -e "tell application \"System Events\" to key code $1"; }
 # выполняет просьбы «ДЕЛО …» из журнала, пока не появится КОНЕЦ
@@ -62,7 +90,8 @@ helper() {
     case "${what}" in
       меню) osascript "${W}/menu.applescript" "${arg%%|*}" "${arg#*|}" ;;
       окно) n=$((n+1)); osascript "${W}/go.applescript" "${arg}"; shot "panel${n}" >/dev/null; key 36 ;;
-      esc) key 53 ;;
+      esc) osascript -e 'tell application "System Events" to tell (first process whose bundle identifier is "ru.statejnik.app") to repeat 60 times' -e 'if (count of windows) > 1 then exit repeat' -e 'delay 0.5' -e 'end repeat'; sleep 1; key 53 ;;
+      отмена) osascript "${W}/cancelprint.applescript" ;;
       файл) open -b ru.statejnik.app "${arg}" ;;
       снимок) shot "${arg}" >/dev/null ;;
       картинка)

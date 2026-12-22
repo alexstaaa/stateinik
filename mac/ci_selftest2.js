@@ -19,7 +19,7 @@ async function part2(T,L,wait){
     const has=async b=>/Секретов/.test((await unzip(await b.arrayBuffer())).text('word/document.xml'));const full=await has(buildDocx(p)),blind=await has(buildDocx(p,'blind'));return full&&!blind||{full,blind}});
   for(const k of ['blind','html','md','txt','ris','figs','proj'])await T('сохранение: '+k,async()=>{last.save=0;await exportAs(k);return last.save==='saved'||last.save});
 
-  await T('вставка картинки ⌘V',async()=>{const p=P(),n=p.figs.length;goTo('sec-results');end('sec:results');await wait(300);await act('картинка');return await till(()=>P().figs.length===n+1&&/data-here/.test(P().sections[2].html))||{было:n,стало:P().figs.length,html:P().sections[2].html.slice(-200)}});
+  await T('вставка картинки ⌘V',async()=>{const p=P(),n=p.figs.length;goTo('sec-results');end('sec:results');await wait(300);document.addEventListener('paste',e=>L(`буфер: типы ${[...e.clipboardData.types]}, файлов ${e.clipboardData.files.length}, куда ${e.target.nodeName}`),{capture:true,once:true});await act('картинка');return await till(()=>P().figs.length===n+1&&/data-here/.test(P().sections[2].html))||{было:n,стало:P().figs.length,html:P().sections[2].html.slice(-200)}});
 
   await T('Word: файл открыт системой',async()=>{const n=N();await act('файл '+D+'word.docx');if(!await till(()=>N()===n+1))return 'проект не появился';await wait(500);const q=P(),r=/Текст введения/.test(txt(q))&&q.refs.length===2;await act('снимок word');await wait(3000);return r||{title:q.titleRu,refs:q.refs.length,txt:txt(q).slice(0,300)}});await back();
   await T('Word: через меню и окно выбора',async()=>{const n=N(),src=P();await act('меню Файл|Загрузить статью из Word…');await wait(2500);await act('окно '+D+'own.docx');if(!await till(()=>N()===n+1))return {ответ:last.open&&last.open.length};await wait(500);const q=P();return q.figs.length===src.figs.length&&q.tables.length===src.tables.length&&q.refs.length===2||[q.figs.length,src.figs.length,q.tables.length,q.refs.length]});await back();
@@ -32,7 +32,7 @@ async function part2(T,L,wait){
   const title=P().titleRu;P().titleRu='Окно сохранения';refresh();markDirty();
   await T('DOCX через окно сохранения',async()=>{last.save=0;await act('меню Файл|Сформировать DOCX…');await wait(2500);await act('окно '+D+'saved');return await till(()=>last.save!==0)&&last.save==='saved'||last.save});
   await T('PDF через окно сохранения',async()=>{last.pdf=0;await act('меню Файл|Сохранить в PDF…');await wait(3500);await act('окно '+D+'saved');return await till(()=>last.pdf!==0,60)&&last.pdf==='saved'||last.pdf});$('#preview').hidden=true;
-  await T('печать: окно открывается и отменяется',async()=>{last.print=0;await act('меню Файл|Печать…');await wait(6000);await act('снимок print');await wait(2500);await act('esc');return await till(()=>last.print!==0)&&last.print==='cancel'||last.print});$('#preview').hidden=true;
+  await T('печать: окно открывается и отменяется',async()=>{last.print=0;await act('меню Файл|Печать…');await wait(6000);await act('снимок print');await wait(2500);await act('отмена печати');return await till(()=>last.print!==0)&&last.print==='cancel'||last.print});$('#preview').hidden=true;
   P().titleRu=title;refresh();markDirty();
 
   await T('масштаб из меню',async()=>{const w=innerWidth;await act('меню Вид|Крупнее');const a=await till(()=>innerWidth<w,15);await act('меню Вид|Обычный размер');return a&&await till(()=>innerWidth===w,15)||[w,innerWidth]});

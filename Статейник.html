@@ -1554,6 +1554,7 @@ ED.addEventListener('click',async e=>{
 ED.addEventListener('paste',async e=>{const cell=e.target.dataset&&e.target.dataset.cell,cd=e.clipboardData;
   if(cell){const s=cd.getData('text/plain');if(!/[\t\n]/.test(s.replace(/\n$/,'')))return;e.preventDefault();const t=curTbl(),[r0,c0]=cell.split(',').map(Number),d=parseDelimited(s);d.forEach((row,i)=>{while(t.rows.length<=r0+i)t.rows.push([]);row.forEach((v,j)=>{const R=t.rows[r0+i];while(R.length<=c0+j)R.push('');R[c0+j]=v.trim()})});const w=Math.max(...t.rows.map(r=>r.length));t.rows.forEach(r=>{while(r.length<w)r.push('')});renderTables();markDirty();focusCell(r0,c0);return}
   const ed=e.target.closest&&e.target.closest('.ed');if(!ed)return;e.preventDefault();const html=cd.getData('text/html'),txt=cd.getData('text/plain'),im=[...cd.files].filter(f=>/^image\//.test(f.type));
+  if(Native&&!im.length&&!txt.trim()&&!htmlText(html)){const r=await Native.call('clipImage');if(r&&r.b64)im.push(new File([b64bytes(r.b64)],'снимок.png',{type:'image/png'}))}   // WebKit не всегда отдаёт картинку из буфера странице
   if(im.length&&!txt.trim()){const ids=await addFigFiles(im);if(ids&&ids.length&&ed.dataset.ed.startsWith('sec:'))insertXrefs(ids.map(i=>'fig:'+i),true);return}
   if(html)document.execCommand('insertHTML',false,sanitize(html));else if(txt){const L=txt.replace(/\r\n?/g,'\n').split(/\n+/);document.execCommand('insertHTML',false,L.length>1?L.filter(l=>l.trim()).map(l=>`<p>${esc(l)}</p>`).join(''):esc(txt))}
   if(ed.querySelector('.xref,.fx'))renumber(true);if(commit(ed))markDirty()});
