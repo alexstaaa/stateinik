@@ -215,10 +215,13 @@ html[data-skin] :is(#nav,#side){background-image:linear-gradient(160deg,var(--gl
 /* верхняя панель: отдельные капсулы, под ними текст уходит в размытие */
 html[data-skin] #top{position:absolute;inset:0 0 auto 0;z-index:6;height:66px;padding:0 14px;background:none;border:0;pointer-events:none;gap:10px}
 html[data-skin] #top>*{pointer-events:auto}
-html[data-skin] #top:before{content:"";position:absolute;inset:0 0 -18px;z-index:-1;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);-webkit-mask:linear-gradient(#000 45%,transparent);mask:linear-gradient(#000 45%,transparent);pointer-events:none}
-html[data-skin] #top>button,html[data-skin] .tab{height:38px;border-radius:999px;padding:0 16px;font-weight:550}
+html[data-skin] #top:before{content:"";position:absolute;inset:0 0 -18px;z-index:-1;-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);-webkit-mask:linear-gradient(#000 74%,transparent);mask:linear-gradient(#000 74%,transparent);pointer-events:none}
+html[data-skin] #top>button,html[data-skin] .tab{height:38px;flex:none;white-space:nowrap;border-radius:999px;padding:0 16px;font-weight:550}
 html[data-skin] #top>button.icon{width:38px;padding:0;min-width:0}
 html[data-skin] .tab{padding:0 6px 0 16px;opacity:.86}
+/* тень короткая: полоса вкладок прокручивается и длинную тень обрезает прямоугольником */
+html[data-skin] :is(#top>button,.tab){--drop:0 2px 6px rgba(24,38,72,.13)}
+html[data-skin][data-theme=dark] :is(#top>button,.tab){--drop:0 2px 6px rgba(0,0,0,.28)}
 html[data-skin] .tab.active{opacity:1;background:var(--glass2);color:var(--accent)}
 html[data-skin] #tabs{padding:14px 6px;margin:-14px -6px}
 html[data-skin] #brand{font-size:15px;font-weight:700;color:var(--ink);letter-spacing:-.02em}
