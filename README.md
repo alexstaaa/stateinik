@@ -6,7 +6,7 @@
 
 **Программа для Mac, которая собирает научную статью: от черновика до DOCX по ГОСТу**
 
-[![Проверка на macOS](https://github.com/alexstaaa/stateinik/actions/workflows/dmg.yml/badge.svg?branch=main)](https://github.com/alexstaaa/stateinik/actions/workflows/dmg.yml)
+[![Проверка версии 2.1.1 на macOS](https://github.com/alexstaaa/stateinik/actions/workflows/dmg.yml/badge.svg?branch=v2.1.1)](https://github.com/alexstaaa/stateinik/actions/runs/51002346137)
 
 [Скачать](#скачать) · [Возможности](#возможности) · [Клавиши](#клавиши) · [Сборка](#сборка-из-исходников)
 
