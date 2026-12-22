@@ -393,7 +393,9 @@ const Tip={on:null,t:0,
     el.classList.toggle('up',up);el.style.left=x+'px';el.style.top=(up?r.top-h-10:r.bottom+10)+'px';el.style.setProperty('--ax',Math.max(18,Math.min(w-18,c-x))+'px');b.setAttribute('aria-describedby','tip')},
   hide(){clearTimeout(this.t);if(this.on){this.on.removeAttribute('aria-describedby');this.on=null;$('#tip').classList.remove('on')}}};
 document.addEventListener('pointerover',e=>{if(e.pointerType==='touch')return;const b=e.target.closest&&e.target.closest('.q');clearTimeout(Tip.t);if(b)Tip.t=setTimeout(()=>Tip.show(b),120);else if(Tip.on)Tip.t=setTimeout(()=>Tip.hide(),120)});
-document.addEventListener('focusin',e=>{if(e.target.matches('.q:focus-visible'))Tip.show(e.target);else Tip.hide()});
+/* Safari до 15.4 не знает :focus-visible и бросает ошибку; там щелчок мышью и так не ставит фокус на кнопку */
+const kbdFocus=el=>{try{return el.matches(':focus-visible')}catch(e){return true}};
+document.addEventListener('focusin',e=>{if(e.target.matches('.q')&&kbdFocus(e.target))Tip.show(e.target);else Tip.hide()});
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.q');if(b){e.preventDefault();Tip.show(b)}else Tip.hide()},true);
 document.addEventListener('scroll',()=>Tip.hide(),true);
 /* блик на стекле идёт за указателем */

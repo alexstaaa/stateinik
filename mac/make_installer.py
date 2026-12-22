@@ -99,11 +99,25 @@ setpl CFBundleDevelopmentRegion -string "ru"
 setpl NSLocalNetworkUsageDescription -string "Нужно только для печати: так macOS находит принтеры в вашей сети. Без разрешения всё остальное работает."
 setpl NSHighResolutionCapable -bool YES
 setpl LSMinimumSystemVersion -string "11.0"
+plutil -remove LSMinimumSystemVersionByArchitecture "${PL}" >/dev/null 2>&1 || true
 setpl LSApplicationCategoryType -string "public.app-category.productivity"
 setpl CFBundleDocumentTypes -json '[{"CFBundleTypeName":"Проект Статейника","CFBundleTypeRole":"Editor","LSHandlerRank":"Alternate","CFBundleTypeExtensions":["stj","json"]},{"CFBundleTypeName":"Документ Word","CFBundleTypeRole":"Viewer","LSHandlerRank":"Alternate","CFBundleTypeExtensions":["docx"]}]'
 if [ "${HAVEICON}" = 1 ]; then
   setpl CFBundleIconFile -string "statejnik"
   plutil -remove CFBundleIconName "${PL}" >/dev/null 2>&1 || true
+fi
+
+# osacompile помечает запускающий файл версией той macOS, где идёт сборка. Для образа снижаем отметку до 11.0:
+# сам файл использует только две давние функции CoreServices. SDK остаётся прежним, от него зависит вид окон.
+if [ "${MODE}" = "dmg" ] && xcrun -f vtool >/dev/null 2>&1; then
+  BIN="${APP}/Contents/MacOS/$(plutil -extract CFBundleExecutable raw -o - "${PL}")"
+  SDK="$(xcrun vtool -arch arm64 -show-build "${BIN}" 2>/dev/null | awk '$1=="sdk"{print $2; exit}')"
+  if [ -n "${SDK}" ] && xcrun vtool -arch arm64 -set-build-version macos 11.0 "${SDK}" -replace -output "${TMP}/bin" "${BIN}" 2>/dev/null && [ -s "${TMP}/bin" ]; then
+    cat "${TMP}/bin" > "${BIN}"
+    say "   наименьшая macOS: 11.0 (SDK ${SDK}), процессоры: $(lipo -archs "${BIN}" 2>/dev/null)"
+  else
+    say "   отметка о наименьшей macOS не изменена"
+  fi
 fi
 
 say "5/6 Подписываю локальной подписью этого Mac…"
@@ -121,8 +135,13 @@ if [ "${MODE}" = "dmg" ]; then
 Перетащите «Статейник» на папку «Программы» и откройте его оттуда.
 
 Программа не из App Store и без платного сертификата Apple, поэтому в первый раз macOS
-её не пустит. Нажмите «Готово», затем: Системные настройки → Конфиденциальность
-и безопасность → внизу «Всё равно открыть». Дальше программа открывается как обычно.
+её не пустит.
+
+macOS 15 и 26: нажмите «Готово», затем Системные настройки → Конфиденциальность
+и безопасность → внизу «Всё равно открыть».
+macOS 11–14: щёлкните по программе правой кнопкой → «Открыть» → ещё раз «Открыть».
+
+Дальше программа открывается как обычно.
 
 Если macOS пишет, что программа повреждена, выполните в Терминале:
 xattr -cr "/Applications/Статейник.app"

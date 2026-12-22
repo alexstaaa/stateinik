@@ -37,9 +37,36 @@ jobs:
           path: |
             out
             selftest
-  release:                    # только для метки v… и только если проверка прошла на обеих macOS
+  engine:                     # старых Mac у GitHub нет, поэтому страницу гоняем в движках Safari тех лет
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {pw: 1.11.0, img: focal, os: macOS 11}
+          - {pw: 1.14.0, img: focal, os: macOS 12}
+          - {pw: 1.25.0, img: focal, os: macOS 13}
+          - {pw: 1.43.0, img: jammy, os: macOS 14}
+    name: движок ${{ matrix.os }}
+    runs-on: ubuntu-latest
+    container: mcr.microsoft.com/playwright:v${{ matrix.pw }}-${{ matrix.img }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - name: Прогнать программу
+        env:
+          PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: 1
+          HOME: /root
+        run: |
+          mkdir /tmp/pw && cd /tmp/pw && npm init -y >/dev/null && npm i --no-audit --no-fund playwright@${{ matrix.pw }} >/dev/null
+          cd "$GITHUB_WORKSPACE" && NODE_PATH=/tmp/pw/node_modules node mac/ci_engine.js engine
+      - uses: actions/upload-artifact@v5
+        if: always()
+        with:
+          name: engine-${{ matrix.pw }}
+          path: engine
+  release:                    # только для метки v… и только если проверка прошла целиком
     if: startsWith(github.ref, 'refs/tags/v')
-    needs: mac
+    needs: [mac, engine]
     runs-on: ubuntu-latest
     permissions:
       contents: write         # право создать релиз; у остальных заданий его нет
@@ -55,5 +82,6 @@ jobs:
         run: |
           set -euo pipefail
           for os in macos-15 macos-26; do cp "built/Statejnik-${os}/out/"*.dmg "Statejnik-${os}.dmg"; done
+          cp Statejnik-macos-15.dmg Statejnik-macos-11-14.dmg   # тот же файл: он годится и для прежних систем
           sha256sum Statejnik-macos-*.dmg
-          gh release create "${TAG}" Statejnik-macos-15.dmg Statejnik-macos-26.dmg --verify-tag --title "Статейник ${TAG#v}" --notes-file docs/release.md
+          gh release create "${TAG}" Statejnik-macos-*.dmg --verify-tag --title "Статейник ${TAG#v}" --notes-file docs/release.md

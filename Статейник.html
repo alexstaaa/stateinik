@@ -400,9 +400,11 @@ html[data-skin] #toast.on{transform:translate(-50%,0)}
 /* пояснения под значком «?» */
 html[data-skin] .qh{display:flex;align-items:center;gap:8px}
 html[data-skin] button.q{flex:none;display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;min-width:0;padding:0;border:0;border-radius:50%;background:var(--hover);color:var(--muted);box-shadow:none;font:650 11px/18px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;letter-spacing:0;cursor:help}
-html[data-skin] button.q:is(:hover,:focus-visible,[aria-describedby]){background:var(--accent);color:#fff}
+html[data-skin] button.q:is(:hover,[aria-describedby]){background:var(--accent);color:#fff}
+html[data-skin] button.q:focus-visible{background:var(--accent);color:#fff}
 html[data-skin] button.q:active{transform:none}
-html[data-skin][data-theme=dark] button.q:is(:hover,:focus-visible,[aria-describedby]){color:#0d1522}
+html[data-skin][data-theme=dark] button.q:is(:hover,[aria-describedby]){color:#0d1522}
+html[data-skin][data-theme=dark] button.q:focus-visible{color:#0d1522}
 html[data-skin] button.q[hidden]{display:none}
 html[data-skin] button.q.w{position:relative}
 html[data-skin] button.q.w:after{content:"";position:absolute;right:-2px;top:-2px;width:7px;height:7px;border-radius:50%;background:var(--warn);box-shadow:0 0 0 2px var(--solid)}
@@ -505,7 +507,7 @@ html[data-skin] .rt .bar svg{display:block}
 <script>
 'use strict';
 /* ===== общие утилиты ===== */
-const VERSION='2.1';
+const VERSION='2.1.1';
 const $=(s,r=document)=>r.querySelector(s);
 const $$=(s,r=document)=>[...r.querySelectorAll(s)];
 const isMac=/Mac|iPhone|iPad/.test(navigator.platform||'')||/Mac OS X/.test(navigator.userAgent);
@@ -1895,7 +1897,9 @@ const Tip={on:null,t:0,
     el.classList.toggle('up',up);el.style.left=x+'px';el.style.top=(up?r.top-h-10:r.bottom+10)+'px';el.style.setProperty('--ax',Math.max(18,Math.min(w-18,c-x))+'px');b.setAttribute('aria-describedby','tip')},
   hide(){clearTimeout(this.t);if(this.on){this.on.removeAttribute('aria-describedby');this.on=null;$('#tip').classList.remove('on')}}};
 document.addEventListener('pointerover',e=>{if(e.pointerType==='touch')return;const b=e.target.closest&&e.target.closest('.q');clearTimeout(Tip.t);if(b)Tip.t=setTimeout(()=>Tip.show(b),120);else if(Tip.on)Tip.t=setTimeout(()=>Tip.hide(),120)});
-document.addEventListener('focusin',e=>{if(e.target.matches('.q:focus-visible'))Tip.show(e.target);else Tip.hide()});
+/* Safari до 15.4 не знает :focus-visible и бросает ошибку; там щелчок мышью и так не ставит фокус на кнопку */
+const kbdFocus=el=>{try{return el.matches(':focus-visible')}catch(e){return true}};
+document.addEventListener('focusin',e=>{if(e.target.matches('.q')&&kbdFocus(e.target))Tip.show(e.target);else Tip.hide()});
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.q');if(b){e.preventDefault();Tip.show(b)}else Tip.hide()},true);
 document.addEventListener('scroll',()=>Tip.hide(),true);
 /* блик на стекле идёт за указателем */
