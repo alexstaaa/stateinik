@@ -30,8 +30,7 @@ h4{margin:0 0 8px;font-size:14px}
 /* верхняя панель */
 #top{height:56px;display:flex;align-items:center;gap:8px;padding:0 12px;background:var(--panel);border-bottom:1px solid var(--line)}
 #brand{font-weight:700;letter-spacing:.02em;margin:0 6px 0 2px;color:var(--accent)}
-#tabs{display:flex;gap:6px;flex:1;overflow-x:auto;padding:4px 0;scrollbar-width:none}
-#tabs::-webkit-scrollbar{display:none}
+#tabs{display:flex;gap:6px;flex:1;min-width:0;overflow:hidden;padding:4px 0}
 .tab{display:flex;align-items:center;gap:6px;padding:6px 6px 6px 12px;border-radius:8px;border:1px solid var(--line);background:var(--card);white-space:nowrap;cursor:pointer;max-width:260px}
 .tab span{overflow:hidden;text-overflow:ellipsis}
 .tab.active{background:var(--accent2);border-color:var(--accent)}

@@ -15,6 +15,8 @@ function updateSaveState(){if(Native&&App.told!==App.dirty.size){App.told=App.di
   $('#savemsg').textContent=!App.cur?'':App.dirty.has(App.cur)?(App.settings.autosave?'сохраняется…':'не сохранено'):'всё сохранено'}
 
 /* ===== проекты и вкладки ===== */
+/* у вкладок нет системной прокрутки: на macOS 15 от неё оставался виден кусочек ползунка */
+$('#tabs').addEventListener('wheel',e=>{const t=e.currentTarget;if(t.scrollWidth<=t.clientWidth+1||e.ctrlKey)return;e.preventDefault();t.scrollLeft+=(Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.deltaY)*(e.deltaMode?16:1)},{passive:false});
 function renderTabs(){Fx.list($('#tabs'),()=>[...App.open],drawTabs)}
 function drawTabs(){$('#tabs').innerHTML=App.open.map(id=>{const p=App.projects[id];return`<div class="tab ${id===App.cur?'active':''}" data-act="tab" data-id="${id}" title="Двойной щелчок или F2 — переименовать"><span>${esc(tabName(p))}</span>${App.dirty.has(id)?'<i class="dot">•</i>':''}<button class="x" data-act="closeTab" data-id="${id}" title="Закрыть" aria-label="Закрыть">✕</button></div>`}).join('');
   const a=$('#tabs .active'),t=$('#tabs');if(a&&App.tabShown!==App.cur){App.tabShown=App.cur;const A=a.getBoundingClientRect(),B=t.getBoundingClientRect();if(A.left<B.left||A.right>B.right)t.scrollLeft+=A.left-B.left-20}}
@@ -99,7 +101,7 @@ function updateCounts(){const p=P();if(!p)return;const F=p.fmt;$$('#editor [data
   el.textContent=s;el.classList.toggle('w',w)})}
 function updateStatus(){const p=P();if(!p){$('#checks').innerHTML='';$('#stats').innerHTML='';return}
   const C=checks(p),todo=C.filter(c=>c.s!=='ok').length,pc=Math.round(C.reduce((a,c)=>a+(c.s==='ok'?1:c.s==='warn'?.5:0),0)/C.length*100);
-  $('#ring').style.strokeDashoffset=100-pc;$('#ready').classList.toggle('full',!todo);$('#readyn').textContent=pc+'%';$('#readyt').textContent=todo?'Осталось проверить: '+plural(todo,'пункт','пункта','пунктов'):'Замечаний нет';
+  $('#ring').style.strokeDashoffset=100-pc;$('#ring').style.opacity=pc?1:0;$('#ready').classList.toggle('full',!todo);$('#readyn').textContent=pc+'%';$('#readyt').textContent=todo?'Осталось проверить: '+plural(todo,'пункт','пункта','пунктов'):'Замечаний нет';
   $('#checks').innerHTML=C.map(c=>`<button class="chk" data-act="goto" data-id="${c.to}"><span class="ic ${c.s}">${c.s==='ok'?'✓':'!'}</span><span>${c.n}<small>${esc(c.m)}</small></span></button>`).join('');
   const s=stats(p),f=n=>n.toLocaleString('ru-RU');
   $('#stats').innerHTML=[['Слов в тексте',f(s.words)],['Знаков с пробелами',f(s.chars)],['Знаков без пробелов',f(s.nosp)],['Со списком и аннотациями',f(s.all)],['Авторских листов',s.sheets.toFixed(2).replace('.',',')],['Страниц, примерно',s.pages]].map(([a,b])=>`<span>${a}</span><b>${b}</b>`).join('');

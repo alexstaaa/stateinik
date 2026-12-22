@@ -107,8 +107,6 @@ html[data-skin][data-theme=dark]{--thumb:rgba(200,215,240,.24);--thumb2:rgba(200
 html[data-skin] :is(#nav,#side,.modal,.startwrap .card)::-webkit-scrollbar-track{margin:22px 0}
 html[data-skin] #editor::-webkit-scrollbar-track{margin:76px 0 14px}
 html[data-skin] :is(#nav,#side):not(:hover)::-webkit-scrollbar-thumb{background-color:transparent}
-html[data-skin] #tabs::-webkit-scrollbar{display:none;width:0;height:0}
-html[data-skin] #tabs::-webkit-scrollbar-thumb,html[data-skin] #tabs::-webkit-scrollbar-track{display:none;background:none;border:0;margin:0;min-width:0;min-height:0}
 /* место под ползунок взято из поля панели: содержимое остаётся посередине */
 @supports(scrollbar-gutter:stable){html[data-skin] :is(#nav,#side,.modal,.startwrap .card){scrollbar-gutter:stable}html[data-skin] #side{padding-right:4px}html[data-skin] #nav{padding-right:0}html[data-skin] #nav:before{right:0!important}html[data-skin] .modal{padding-right:14px}html[data-skin] .startwrap .card{padding-right:10px}}
 html[data-skin][data-theme]{--focus:var(--ring)}
