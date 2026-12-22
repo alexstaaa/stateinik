@@ -9,7 +9,8 @@ function paintXref(s,p=P()){const t=(s.dataset.here!==undefined?'▣ ':'')+xrefT
 function mkXref(ref,{page,here}={},doc=document){const s=doc.createElement('span');s.className='xref';s.setAttribute('contenteditable','false');s.dataset.ref=ref;if(page)s.dataset.p=page;if(here)s.dataset.here='1';return s}
 function expandCite(str){const out=[];for(const part of str.split(/[,;]/)){const m=part.split(/[–—-]/).map(x=>+x.trim());if(m.length===2&&m[1]>m[0]&&m[1]-m[0]<100)for(let i=m[0];i<=m[1];i++)out.push(i);else out.push(...m)}return out}
 /* [1, 2, 3, 5] → [1–3, 5] */
-function compactNums(ns){ns=[...new Set(ns)].sort((a,b)=>a-b);const out=[];for(let i=0;i<ns.length;){let j=i;while(ns[j+1]===ns[j]+1)j++;if(j-i>=2)out.push(ns[i]+'–'+ns[j]);else for(let k=i;k<=j;k++)out.push(ns[k]);i=j+1}return out.join(', ')}
+const citeSep=p=>p.fmt.layout!=='classic'&&/^gost/.test(p.fmt.refStyle)?'; ':', ';             // ГОСТ Р 7.0.5, п. 7.5.4: группы сведений через точку с запятой
+function compactNums(ns,sep=', '){ns=[...new Set(ns)].sort((a,b)=>a-b);const out=[];for(let i=0;i<ns.length;){let j=i;while(ns[j+1]===ns[j]+1)j++;if(j-i>=2)out.push(ns[i]+'–'+ns[j]);else for(let k=i;k<=j;k++)out.push(ns[k]);i=j+1}return out.join(sep)}
 const textNodes=root=>{const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:n=>n.parentElement&&n.parentElement.closest('.xref,.fx')?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_ACCEPT}),a=[];while(w.nextNode())a.push(w.currentNode);return a};
 function plainCites(p){let n=0;for(const s of p.sections){if(!s.html.includes('['))continue;const b=parseHtml(s.html);for(const t of textNodes(b))for(const m of t.nodeValue.matchAll(CITE_RE))if(expandCite(m[1]).every(x=>x>=1&&x<=p.refs.length))n++}return n}
 /* превращает набранные руками [1, 3–5], «рис. 2», «табл. 1» в живые ссылки */

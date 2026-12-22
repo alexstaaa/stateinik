@@ -400,6 +400,7 @@ function buildMenu() {
     item('Проверять правописание при вводе', 'toggleContinuousSpellChecking:')
   ]);
   add('Вид', [
+    act('Режим фокуса', 'focus', 'F'), null,
     item('Крупнее', 'zoomIn:', '=', G.ctl),
     item('Мельче', 'zoomOut:', '-', G.ctl),
     item('Обычный размер', 'zoomReset:', '0', G.ctl), null,

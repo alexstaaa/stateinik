@@ -53,6 +53,15 @@ async function readXlsx(buf){const z=await unzip(buf);
 const FRONT={abs:/^(аннотация|резюме|реферат)(?=[\s.:–—]|$)[\s.:–—]*/i,absEn:/^(abstract|summary)(?=[\s.:–—]|$)[\s.:–—]*/i,kw:/^ключевые\s+слова[\s.:–—]*/i,kwEn:/^key\s*words[\s.:–—]*/i,refs:/^(список\s+(использованн\S+\s+)?(литературы|источников)|литература|библиографический\s+список|библиография|список\s+использованных\s+источников)[\s.:]*$/i,refsEn:/^references[\s.:]*$/i};
 const KNOWN=/^(введение|цель(\s+(работы|исследования))?|актуальность|материалы?\s+и\s+методы?(\s+исследования)?|методы|методика.{0,30}|методология.{0,40}|результаты?(\s+и\s+(их\s+)?обсуждение)?(\s+исследования)?|обсуждение(\s+результатов)?|заключение|выводы?|основная\s+часть|клинический\s+случай|описание\s+клинического\s+случая)[\s.:]*$/i;
 const FIELD=[['funding',/^(источник\s+финансирования|финансирование)[\s.:–—]+/i],['thanks',/^благодарност[ьи][\s.:–—]+/i],['conflict',/^конфликт\s+интересов[\s.:–—]+/i],['contrib',/^вклад\s+авторов[\s.:–—]+/i],['ethics',/^(этическ\S+\s+(экспертиза|заявление)|соответствие\s+принципам\s+этики)[\s.:–—]+/i],['dataAv',/^доступность\s+данных[\s.:–—]+/i]];
+FIELD.push(['thanksEn',/^acknowledge?ments?[\s.:–—]+/i],['fundingEn',/^(funding|financial\s+support)[\s.:–—]+/i],['contribEn',/^contributions?\s+of\s+the\s+authors?[\s.:–—]*/i],['conflictEn',/^conflicts?\s+of\s+interests?[\s.:–—]+/i],['conflict',/^(?=авторы?\s+заявля\S+\s+об\s+отсутствии)/i],['conflictEn',/^(?=the\s+authors?\s+declares?\s+no\s+conflict)/i]);
+FIELD.find(f=>f[0]==='contrib')[1]=/^вклад\s+авторов[\s.:–—]*/i;
+const ABOUT=/^(сведения|информация)\s+об\s+автор(е|ах)[\s.:]*$/i,ABOUT_EN=/^information\s+about\s+the\s+authors?[\s.:]*$/i,DATED=/^статья\s+поступила\s+в\s+редакцию\s+([\d.]+)(?:.*?одобрена\D+([\d.]+))?(?:.*?принята\D+([\d.]+))?/i;
+/* «Юлия Борисовна Арженовская1, 2, Игорь …3» → [{name,sup}] ; null, если это не строка авторов */
+function authorLine(t,en){const out=[];for(const raw of t.split(/[,;]/)){const s=raw.trim();if(/^[\d*]+$/.test(s)&&out.length){out[out.length-1].sup+=','+s;continue}
+    const m=/^(\D*?[^\d*\s])\s*([\d*]*)$/.exec(s);if(!m)return null;const w=m[1].split(/\s+/),q=person(m[1]);
+    if(w.length<2||w.length>5||!w.every(x=>/^[A-ZА-ЯЁ]/.test(x)||/^(де|ван|фон|дер|оглы|кызы|de|van|von|der)$/i.test(x)))return null;
+    if(!en&&!q.g.some(x=>isIni(x)||PATR.test(x)))return null;out.push({name:m[1],sup:m[2]})}
+  return out.length?out:null}
 async function readDocx(buf,fileName,onImage=loadImage){const z=await unzip(buf);const xml=z.text('word/document.xml');if(!xml)throw new Error('Это не документ Word (.docx)');
   const W='http://schemas.openxmlformats.org/wordprocessingml/2006/main',R='http://schemas.openxmlformats.org/officeDocument/2006/relationships';
   const kid=(n,t)=>{for(const c of n?n.children:[])if(c.localName===t)return c;return null},val=n=>n?n.getAttributeNS(W,'val')||n.getAttribute('w:val')||'':'',on=n=>!!n&&!/^(0|false|none)$/.test(val(n));
@@ -82,10 +91,22 @@ async function readDocx(buf,fileName,onImage=loadImage){const z=await unzip(buf)
   collect(body);
   // раскладка по полям
   const p=newProject('Научная статья');p.sections=[];p.type='Научная статья';const rest=[];
-  let state='front',sec=null,secLvl=0,refsEn=[],lastTbl='',pendingCap=null;
+  let sups=[],enAff=0,openFld='',state='front',sec=null,secLvl=0,refsEn=[],lastTbl='',pendingCap=null;
   const target=()=>{if(!sec){sec={id:uid(),title:'Введение',html:'',auto:1};p.sections.push(sec)}return sec};
   const newSec=t=>{t=t.replace(/^\d+(\.\d+)*\.?\s+/,'').replace(/[\s.:]+$/,'');if(t===t.toUpperCase()&&/[А-ЯЁA-Z]{3}/.test(t))t=t[0]+t.slice(1).toLowerCase();const id=/результат/i.test(t)&&!p.sections.some(s=>s.id==='results')?'results':uid();sec={id,title:t,html:''};p.sections.push(sec);state='body'};
   const emitHtml=(o,h)=>{const T=target();if(o.li){const tail=`</${o.li}>`;if(T.html.endsWith(tail))T.html=T.html.slice(0,-tail.length)+`<li>${h}</li>${tail}`;else T.html+=`<${o.li}><li>${h}</li></${o.li}>`}else T.html+=`<p${/^(center|right)$/.test(o.jc)?` style="text-align:${o.jc}"`:''}>${h}</p>`};
+  const blankA=(name,x)=>({id:uid(),name,aff:'',details:'',detailsEn:'',nameEn:'',email:'',orcid:'',spin:'',corr:false,...x});
+  // строка под авторами: организация, почта, ORCID; цифры в начале — номера авторов или номера организаций
+  const underline=(t,en,html='')=>{const sl=/^(?:<[bi]>)*<sup>([\d,\s]+)<\/sup>/.exec(html);let m=/^\*?\s*(?:автор,?\s+(?:ответственный\s+)?за\s+переписку|автор\s+для\s+переписки|corresponding\s+author)\s*:\s*(.+)$/i.exec(t);
+    if(m){const e=/[^\s,;]+@[^\s,;]+/.exec(m[1]);if(!en&&e){const s=person(m[1].slice(0,e.index).replace(/[\s,]+$/,'')).f,a=p.authors.find(a=>s&&person(a.name).f===s)||p.authors.find((a,i)=>/\*/.test(sups[i]))||p.authors[0];a.corr=true;a.email=e[0]}return true}
+    const n=p.authors.length;m=/^(\d{1,2}(?:\s*,\s*\d{1,2})*)\s*(?=\S)/.exec(t);const lead=m&&(n>1||!/@/.test(t.split(/[\s,]/)[0]))?m[1].split(',').map(Number):[];let r=lead.length?t.slice(m[0].length):t;if(sl){lead.splice(0,99,...sl[1].split(',').map(Number).filter(Boolean));r=t.slice(sl[1].trim().length).trim()}
+    const mail=/[^\s,;]+@[^\s,;]+/.exec(r),orc=/https?:\/\/(?:www\.)?orcid\.org\/([\dX-]+)/i.exec(r);for(const x of [mail,orc])if(x)r=r.replace(x[0],'');r=r.replace(/(\s*,\s*)+$/,'').trim();
+    if(!r&&!mail&&!orc)return false;if(r&&!/,|университет|институт|академи|центр|univers|instit|academ|cent(er|re)|clinic|hospital|больниц|клиник/i.test(r))return false;
+    const own=sups.every((x,i)=>x.replace(/\*/g,'')===String(i+1))&&n>1,who=n===1?p.authors[0]:own?p.authors[(lead[0]||0)-1]:null;
+    if(who&&!en){if(mail)who.email=mail[0];if(orc)who.orcid=orc[1]}
+    if(r){if(en){if(p.affs[enAff])p.affs[enAff++].textEn=r}else{p.affs.push({id:uid(),text:r,textEn:''});const k=String(p.affs.length),put=a=>{if(a)a.aff=a.aff?a.aff+', '+k:k};
+      if(n===1)put(p.authors[0]);else if(own)lead.forEach(x=>put(p.authors[x-1]));else p.authors.forEach((a,i)=>{if(!lead.length||sups[i].split(/\D+/).includes(String(lead[0])))put(a)})}}
+    return true};
   const strip=(html,re)=>{const b=parseHtml(html);let m=re.exec(b.textContent),n=m?m[0].length:0;for(const t of textNodes(b)){if(!n)break;const k=Math.min(n,t.nodeValue.length);t.nodeValue=t.nodeValue.slice(k);n-=k}return b.innerHTML};
   const add=(k,h)=>{const inner=parseHtml(h);$$('b',inner).forEach(b=>{if(b.textContent.trim()===inner.textContent.trim())b.replaceWith(...b.childNodes)});if(inner.textContent.trim())p[k]+=`<p>${inner.innerHTML}</p>`};
   for(let i=0;i<items.length;i++){const o=items[i];
@@ -103,7 +124,11 @@ async function readDocx(buf,fileName,onImage=loadImage){const z=await unzip(buf)
     let m;
     if(state==='front'&&!p.absRu&&TYPES.includes(t)){p.type=t;continue}
     if(state==='front'&&(m=/^(?:УДК|UDC)[\s:]*(.+)$/i.exec(t))){p.udk=m[1];continue}
-    if(state==='front'&&(m=/^doi[\s:]*(10\..+)$/i.exec(t))){p.doi=stripDoi(m[1]);continue}
+    if(state==='front'&&(m=/^(?:doi[\s:]*|https?:\/\/(?:dx\.)?doi\.org\/)(10\.\S+)$/i.exec(t))){p.doi=stripDoi(m[1]);continue}
+    if(Object.values(TYPE_EN).includes(t))continue;
+    if(m=DATED.exec(t)){const d=x=>(x||'').replace(/\.$/,'');p.dRecv=d(m[1]);p.dAppr=d(m[2]);p.dAcc=d(m[3]);continue}
+    if(/^the article was submitted\b/i.test(t))continue;
+    if(/^(для цитирования|for citation)\s*:/i.test(t)){rest.push(t);continue}
     if(FRONT.refs.test(t)){state='refs';continue}
     if(FRONT.refsEn.test(t)){state=p.refs.length?'refsEn':'refs';continue}
     if(state!=='refs'&&state!=='refsEn'&&!sec||state==='abs'||state==='absEn'){
@@ -112,16 +137,28 @@ async function readDocx(buf,fileName,onImage=loadImage){const z=await unzip(buf)
       if(FRONT.kw.test(t)){p.kwRu=t.replace(FRONT.kw,'').replace(/\.$/,'');if(!p.kwRu)p._kw='kwRu';state='kw';continue}
       if(FRONT.kwEn.test(t)){p.kwEn=t.replace(FRONT.kwEn,'').replace(/\.$/,'');if(!p.kwEn)p._kw='kwEn';state='kw';continue}
       if(p._kw){p[p._kw]=t.replace(/\.$/,'');delete p._kw;continue}}
-    const fld=state!=='abs'&&FIELD.find(([,re])=>re.test(t));if(fld&&(sec||state==='refs')){p[fld[0]]=t.replace(fld[1],'');continue}
+    const fld=state!=='abs'&&FIELD.find(([,re])=>re.test(t));if(fld&&(sec||state!=='front'&&state!=='abs'&&state!=='absEn')){const v=t.replace(fld[1],'').trim(),up=x=>x&&x[0].toUpperCase()+x.slice(1);p[fld[0]]=/^contrib/.test(fld[0])?up(v):v;openFld=v?'':fld[0];if(state==='refs'||state==='refsEn')state='tail';continue}
     const short=t.length<140&&!t.includes('\n'),named=KNOWN.test(t.replace(/^\d+\.?\s+/,'')),isHead=short&&(named||(state!=='front'||sec)&&(o.lvl||o.b&&!/[.;,]$/.test(t)&&!/^(рис|табл)/i.test(t)));
+    if((state==='refs'||state==='refsEn')&&/^научн\S+\s+руководител\S*\s*[:–—]/i.test(t))state='tail';
     if(state==='refs'||state==='refsEn'){
-      if(/^сведения\s+об\s+авторах/i.test(t)||isHead&&!/\d{4}/.test(t)){state='tail';if(!/^сведения\s+об\s+авторах/i.test(t))rest.push(t);continue}
+      if(ABOUT.test(t)||ABOUT_EN.test(t)||isHead&&!/\d{4}/.test(t)){state=ABOUT_EN.test(t)?'tailEn':'tail';if(!ABOUT.test(t)&&!ABOUT_EN.test(t))rest.push(t);continue}
       const r=t.replace(/^\s*(\[\d{1,3}\]\.?|\d{1,3}[.)](?!\d))\s*/,'');if(state==='refs')p.refs.push(txtRef(r));else refsEn.push(r);continue}
-    if(state==='tail'){const s=/^научн\S+\s+руководител\S*[\s:–—]+(.+)$/i.exec(t),a=p.authors.find(a=>a.name&&t.startsWith(a.name));if(s)p.supervisors+=(p.supervisors?'\n':'')+s[1];else if(a)a.details=t.slice(a.name.length).replace(/^[\s,:–—-]+/,'');else rest.push(t);continue}
+    if(ABOUT.test(t)&&sec||ABOUT_EN.test(t)){state=ABOUT.test(t)?'tail':'tailEn';openFld='';continue}
+    if(state==='tail'||state==='tailEn'){const en=state==='tailEn',s=/^научн\S+\s+руководител\S*[\s:–—]+(.+)$/i.exec(t);if(s){p.supervisors+=(p.supervisors?'\n':'')+s[1];continue}
+      if(openFld){p[openFld]+=(p[openFld]?'\n':'')+t;continue}
+      const nm=t.split(/\s[–—-]\s|:\s|,\s/)[0].trim(),key=x=>nameAs(x,'short',en),as={name:nm,nameEn:en?nm:''},au=p.authors.find(a=>a.name&&t.startsWith(a.name)),hit=au?[au,au.name]:nm.length<90?(a=>a&&[a,nm])(p.authors.find(a=>key(a)===key(as))):null;
+      if(hit){const a=hit[0],q=t.slice(hit[1].length).replace(/^[\s,:–—-]+/,'').replace(/[;.]$/,'').split(/[;,]\s+/),keep=[];
+        for(const x of q){let m;if(m=/^(?:e-?mail:\s*)?([^\s@]+@[^\s@]+)$/i.exec(x))a.email=a.email||m[1];else if(m=/^(?:ORCID:?\s*)?(?:https?:\/\/orcid\.org\/)?(\d{4}-\d{4}-\d{4}-[\dX]{4})$/i.exec(x))a.orcid=a.orcid||m[1];else if(m=/^(?:eLibrary\s+)?SPIN(?:-код)?:?\s*([\d-]+)$/i.exec(x))a.spin=m[1];else keep.push(x)}
+        a[en?'detailsEn':'details']=keep.join(', ');if(!en&&!bareName(as)&&bareName(a))a.name=nm;if(en&&!isIni(nm.split(' ')[0])&&(!a.nameEn||isIni(a.nameEn.split(' ')[0])))a.nameEn=nm}
+      else rest.push(t);continue}
+    // английские имена и организации между английским названием и Abstract
+    if(!cyr(t)&&p.titleEn&&!p.absEn&&!sec&&p.authors.length&&(state==='kw'||state==='front')){const E=authorLine(t,1);
+      if(E&&E.length===p.authors.length){E.forEach((x,i)=>p.authors[i].nameEn=x.name);enAff=0;continue}if(underline(t,1,o.html))continue}
+    if(!cyr(t)&&!p.titleEn&&!p.absEn&&!sec&&(state==='kw'||state==='front'&&p.absRu)&&(o.b||o.jc==='center')&&!KNOWN.test(t)&&!/@/.test(t)&&t.length>4&&t.length<400){p.titleEn=t;continue}
     if(state==='front'&&!sec&&!named){
       if(!p.titleRu&&cyr(t)&&(o.title||o.lvl||o.b||o.jc==='center')&&!/^[А-ЯЁ][а-яё-]+\s+[А-ЯЁ]\.\s?[А-ЯЁ]\./.test(t)&&!/^[А-ЯЁ]\.\s?[А-ЯЁ]\.\s?[А-ЯЁ][а-яё]/.test(t)&&t.length>12&&t.length<400){p.titleRu=t;continue}
-      if(!p.authors.length&&/([А-ЯЁ][а-яё-]+\s+[А-ЯЁ]\.\s?[А-ЯЁ]?\.?|[А-ЯЁ]\.\s?[А-ЯЁ]\.\s?[А-ЯЁ][а-яё-]+)/.test(t)&&t.length<400&&t.split(/\s+/).length<60&&!/[а-яё]{3,}\s+[а-яё]{3,}\s+[а-яё]{3,}/.test(t)){t.split(/[,;]/).map(s=>s.trim()).filter(s=>/[А-ЯЁ]\./.test(s)).forEach(s=>{const m=/^(.*?\D)([\d*]*)$/.exec(s);p.authors.push({id:uid(),name:m?m[1].trim():s,aff:m?m[2].replace(/\D/g,''):'',details:'',nameEn:'',email:'',orcid:'',spin:'',corr:false})});continue}
-      if(p.authors.length&&!p.absRu&&t.length<300&&/(университет|институт|академи|больниц|клиник|центр|кафедр|министерств|ФГ|г\.\s?[А-ЯЁ]|росси)/i.test(t)){p.affs.push({id:uid(),text:t.replace(/^\d+[\s.)]*/,''),textEn:''});continue}
+      const W=!p.authors.length&&t.length<600&&cyr(t)&&authorLine(t);if(W){W.forEach(x=>{p.authors.push(blankA(x.name,{}));sups.push(x.sup)});continue}
+      if(p.authors.length&&!p.absRu&&t.length<500&&(cyr(t)||/@|orcid\.org/.test(t))&&underline(t,0,o.html))continue;
       if(!p.titleEn&&!cyr(t)&&(o.b||o.jc==='center')&&t.length>15&&t.length<400&&!/@/.test(t)){p.titleEn=t;continue}
       const ahead=!p.absRu&&items.slice(i+1).some(x=>x.text&&(KNOWN.test(x.text)||FRONT.abs.test(x.text)));
       if(!ahead&&(t.length>=300||!p.titleRu&&t.length>=140))state='body';else{rest.push(t);continue}}
